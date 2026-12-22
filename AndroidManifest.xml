@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="br.luan.scancam" android:versionCode="1" android:versionName="0.1.0">
+  <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="34"/>
+  <uses-permission android:name="android.permission.CAMERA"/>
+  <uses-feature android:name="android.hardware.camera" android:required="true"/>
+  <application android:label="ScanCam" android:icon="@drawable/icone" android:allowBackup="false" android:largeHeap="true" android:theme="@style/Tema">
+    <activity android:name=".Main" android:exported="true" android:screenOrientation="portrait">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+    </activity>
+    <activity android:name=".Captura" android:exported="false" android:screenOrientation="portrait" android:theme="@style/TemaCamera"/>
+    <activity android:name=".Documento" android:exported="false" android:screenOrientation="portrait"/>
+    <activity android:name=".Folha" android:exported="false" android:screenOrientation="portrait"/>
+    <activity android:name=".Cantos" android:exported="false" android:screenOrientation="portrait"/>
+    <provider android:name=".Provedor" android:authorities="br.luan.scancam.arquivos" android:exported="false" android:grantUriPermissions="true"/>
+  </application>
+</manifest>
