@@ -1,0 +1,11 @@
+# Chave de assinatura e senha: NUNCA versionar
+*.jks
+*.keystore
+segredo.txt
+# Artefatos de compilação
+obj/
+out/
+gen/
+entrega/
+*.idsig
+*.apk
