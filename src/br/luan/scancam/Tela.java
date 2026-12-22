@@ -12,7 +12,7 @@ import java.io.*;
 import java.util.*;
 /** Base das telas: cores, botões, barra de desfazer e importação da galeria. */
 abstract class Tela extends Activity {
-  static final int GALERIA = 7;
+  static final int GALERIA = 7, VARIOS = 8, SALVAR = 9;
   int cor(int id) { return getResources().getColor(id, getTheme()); }
   int dp(float v) { return Math.round(v * getResources().getDisplayMetrics().density); }
   GradientDrawable forma(int fundo, int raio, int borda) { GradientDrawable g = new GradientDrawable(); g.setColor(fundo); g.setCornerRadius(dp(raio)); if (borda != 0) g.setStroke(dp(1), borda); return g; }
@@ -67,5 +67,18 @@ abstract class Tela extends Activity {
     } });
   }
   static void copiar(InputStream e, File f) throws IOException { FileOutputStream o = new FileOutputStream(f); try { byte[] b = new byte[65536]; int n; while ((n = e.read(b)) > 0) o.write(b, 0, n); } finally { o.close(); } }
+  static File pastaVarios(Context c) { File p = new File(c.getCacheDir(), "varios"); p.mkdirs(); return p; }
+  /** Copia as fotos escolhidas e abre a tela que separa os itens de cada uma. */
+  void separarDaGaleria(final List<Uri> us, final String doc) {
+    final Context c = getApplicationContext();
+    Motor.fila.execute(new Runnable() { public void run() {
+      final ArrayList<String> l = new ArrayList<String>();
+      for (Uri u : us) { File f = new File(pastaVarios(c), UUID.randomUUID() + ".jpg"); try { InputStream e = c.getContentResolver().openInputStream(u); if (e == null) throw new IOException(); try { copiar(e, f); } finally { e.close(); } l.add(f.getPath()); } catch (Exception e) { f.delete(); } }
+      Motor.ui.post(new Runnable() { public void run() { if (l.size() < us.size()) Toast.makeText(c, "Não consegui abrir todas as imagens.", Toast.LENGTH_LONG).show(); if (!l.isEmpty() && !isFinishing()) abrirVarios(l, doc); } });
+    } });
+  }
+  void abrirVarios(ArrayList<String> fotos, String doc) { startActivityForResult(new Intent(this, Varios.class).putStringArrayListExtra("fotos", fotos).putExtra("doc", doc), VARIOS); }
+  TextView chip(String t, boolean on, Runnable r) { TextView v = texto(t, 13, cor(on ? R.color.acento : R.color.texto2)); v.setGravity(Gravity.CENTER); v.setMinHeight(dp(44)); v.setPadding(dp(16), 0, dp(16), 0); v.setSingleLine(true); v.setBackground(forma(on ? cor(R.color.acento_leve) : 0, 22, cor(on ? R.color.acento : R.color.linha_forte))); v.setSelected(on); clique(v, r); return v; }
+  EditText campo(String dica, String valor) { EditText e = new EditText(this); e.setHint(dica); e.setText(valor); e.setSingleLine(true); e.setTextSize(15); e.setTextColor(cor(R.color.texto)); e.setHintTextColor(cor(R.color.texto2)); e.setMinHeight(dp(44)); e.setPadding(dp(16), dp(8), dp(16), dp(8)); e.setBackground(forma(cor(R.color.superficie), 10, cor(R.color.linha_forte))); return e; }
   void aviso(String t) { Toast.makeText(this, t, Toast.LENGTH_LONG).show(); }
 }

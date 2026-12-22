@@ -8,7 +8,7 @@ rm -rf obj out gen; mkdir -p obj out gen entrega
 aapt package -f -m -J gen -M AndroidManifest.xml -S res -I $J
 javac -Xlint:none --release 8 -encoding utf8 -cp $J -d obj src/br/luan/scancam/*.java gen/br/luan/scancam/R.java
 dalvik-exchange --dex --min-sdk-version=26 --output=out/classes.dex obj
-aapt package -f -M AndroidManifest.xml -S res -I $J -F out/u.apk
+aapt package -f -M AndroidManifest.xml -S res -A assets -I $J -F out/u.apk
 (cd out && aapt add u.apk classes.dex >/dev/null)
 zipalign -f 4 out/u.apk out/a.apk
 [ -f k.jks ] || keytool -genkeypair -keystore k.jks -storepass "$(cat segredo.txt)" -keypass "$(cat segredo.txt)" -alias k -keyalg RSA -keysize 2048 -validity 9000 -dname CN=ScanCam

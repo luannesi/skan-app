@@ -34,7 +34,7 @@ public class Folha extends Tela implements Motor.Ouvinte {
   private void mudar(int giro, int filtro) { Arquivo.Pagina p = Arquivo.pagina(this, doc, pag); if (p == null || p.cantos == null) { aviso("A página ainda está sendo preparada."); return; } Arquivo.ajustar(this, doc, pag, p.cantos, giro, filtro); Motor.pedir(this, doc, pag); atualizar(); }
   private void atualizar() {
     final Arquivo.Pagina p = Arquivo.pagina(this, doc, pag); if (p == null) return; nome.setText("Página " + (posicao() + 1) + " de " + Arquivo.paginas(this, doc).size()); chips.removeAllViews();
-    for (int i = 0; i < FILTROS.length; i++) { final int f = i; boolean on = i == p.filtro; TextView t = texto(FILTROS[i], 13, cor(on ? R.color.acento : R.color.texto2)); t.setGravity(Gravity.CENTER); t.setMinHeight(dp(44)); t.setPadding(dp(16), 0, dp(16), 0); t.setBackground(forma(on ? cor(R.color.acento_leve) : 0, 22, cor(on ? R.color.acento : R.color.linha_forte))); t.setSelected(on); clique(t, new Runnable() { public void run() { mudar(p.giro, f); } }); chips.addView(t, lp(-2, -2, 0, 0, 0, 8, 0)); }
+    for (int i = 0; i < FILTROS.length; i++) { final int f = i; chips.addView(chip(FILTROS[i], i == p.filtro, new Runnable() { public void run() { mudar(p.giro, f); } }), lp(-2, -2, 0, 0, 0, 8, 0)); }
     final File f = Arquivo.pronta(this, doc, p); boolean ok = f.exists(); estado.setVisibility(ok ? View.GONE : View.VISIBLE); estado.setText(p.erro ? "Não consegui ler esta foto" : "Preparando");
     if (ok && !f.getPath().equals(mostrado)) { mostrado = f.getPath(); new Thread() { public void run() { final Bitmap b = Mini.ler(f, 1700); if (b != null) Motor.ui.post(new Runnable() { public void run() { if (f.getPath().equals(mostrado)) zoom.mostrar(b); } }); } }.start(); }
   }

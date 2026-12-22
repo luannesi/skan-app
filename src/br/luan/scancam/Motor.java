@@ -51,7 +51,9 @@ final class Motor {
   }
   static float[] inteira() { return new float[]{0, 0, 1, 0, 1, 1, 0, 1}; }
 
-  private static Bitmap abrir(File f) throws IOException {
+  static Bitmap abrir(File f) throws IOException { return abrir(f, LADO); }
+  static final int LADO_VARIOS = 4700;
+  static Bitmap abrir(File f, int LADO) throws IOException {
     BitmapFactory.Options o = new BitmapFactory.Options(); o.inJustDecodeBounds = true; BitmapFactory.decodeFile(f.getPath(), o);
     int m = Math.max(o.outWidth, o.outHeight); if (m <= 0) throw new IOException("foto ilegível");
     o.inJustDecodeBounds = false; o.inSampleSize = 1; while (m / (o.inSampleSize * 2) >= LADO) o.inSampleSize *= 2;
@@ -78,6 +80,29 @@ final class Motor {
     while (Math.max(a.getWidth(), a.getHeight()) >= lado * 2) { Bitmap n = Bitmap.createScaledBitmap(a, Math.max(1, a.getWidth() / 2), Math.max(1, a.getHeight() / 2), true); if (a != b) a.recycle(); a = n; }
     float e = lado / (float) Math.max(a.getWidth(), a.getHeight()); if (e >= 1) return a;
     Bitmap n = Bitmap.createScaledBitmap(a, Math.max(1, Math.round(a.getWidth() * e)), Math.max(1, Math.round(a.getHeight() * e)), true); if (a != b && a != n) a.recycle(); return n;
+  }
+  /** Itens sobre a mesa: acha em 480 px e ajusta em até 1400 px. */
+  static List<float[]> detectarVarios(Bitmap b) {
+    Bitmap p = reduzir(b, 480); List<float[]> l = Visao.detectarVarios(pixels(p), p.getWidth(), p.getHeight()); if (p != b) p.recycle();
+    if (!l.isEmpty() && Math.max(b.getWidth(), b.getHeight()) > 700) { Bitmap g = reduzir(b, 1400); Visao.refinarVarios(l, pixels(g), g.getWidth(), g.getHeight()); if (g != b) g.recycle(); }
+    return l;
+  }
+  /** Corta cada item da foto grande como um original próprio, com folga em volta para permitir reajuste. Devolve o documento a abrir, ou null se forem separados. */
+  static String separar(Context c, File foto, List<float[]> itens, String doc, boolean juntos) throws IOException {
+    Bitmap b = abrir(foto, LADO_VARIOS); String unico = doc;
+    try {
+      int n = 0;
+      for (float[] q : itens) {
+        float x0 = 1, y0 = 1, x1 = 0, y1 = 0; for (int i = 0; i < 8; i += 2) { x0 = Math.min(x0, q[i]); x1 = Math.max(x1, q[i]); y0 = Math.min(y0, q[i + 1]); y1 = Math.max(y1, q[i + 1]); }
+        float fx = (x1 - x0) * .05f, fy = (y1 - y0) * .05f; int l = Math.max(0, (int) ((x0 - fx) * b.getWidth())), t = Math.max(0, (int) ((y0 - fy) * b.getHeight())), w = Math.min(b.getWidth(), (int) ((x1 + fx) * b.getWidth()) + 1) - l, h = Math.min(b.getHeight(), (int) ((y1 + fy) * b.getHeight()) + 1) - t; if (w < 16 || h < 16) continue;
+        Bitmap r = Bitmap.createBitmap(b, l, t, w, h); Arquivo.Pagina p = new Arquivo.Pagina(); p.cantos = new float[8]; for (int i = 0; i < 8; i += 2) { p.cantos[i] = Math.max(0, Math.min(1, (q[i] * b.getWidth() - l) / w)); p.cantos[i + 1] = Math.max(0, Math.min(1, (q[i + 1] * b.getHeight() - t) / h)); }
+        Bitmap m = reduzir(r, 400); int mw = m.getWidth(), mh = m.getHeight(); int[] px = pixels(m), a = new int[mw * mh]; int k = 0; for (int y = 0; y < mh; y++) for (int x = 0; x < mw; x++) if (Visao.contem(p.cantos, (x + .5f) / mw, (y + .5f) / mh)) a[k++] = px[y * mw + x]; if (m != r) m.recycle();
+        boolean ehFoto = k > 0 && Visao.pareceFoto(Arrays.copyOf(a, k)); p.filtro = ehFoto ? Visao.ORIGINAL : Visao.COR; String d;
+        if (unico != null) d = unico; else { d = Arquivo.criar(c, juntos || !ehFoto ? "Documento" : "Foto", juntos ? 0 : n + 1, !juntos && ehFoto).id; if (juntos) unico = d; }
+        Arquivo.pasta(c, d).mkdirs(); gravar(r, Arquivo.original(c, d, p.id), 95); if (r != b) r.recycle(); Arquivo.incluir(c, d, p, -1); pedir(c, d, p.id); n++;
+      }
+    } finally { b.recycle(); }
+    return unico;
   }
   static int[] pixels(Bitmap b) { int w = b.getWidth(), h = b.getHeight(); int[] p = new int[w * h]; b.getPixels(p, 0, w, 0, 0, w, h); return p; }
   static float[] detectar(Bitmap b) {
