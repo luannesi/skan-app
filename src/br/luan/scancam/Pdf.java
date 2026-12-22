@@ -27,7 +27,7 @@ public final class Pdf {
     StringBuilder filhos = new StringBuilder(); for (int i = 0; i < n; i++) filhos.append(4 + 3 * i).append(" 0 R ");
     pos[2] = o.n; o.txt("2 0 obj\n<< /Type /Pages /Count " + n + " /Kids [ " + filhos + "] >>\nendobj\n");
     StringBuilder t = new StringBuilder("FEFF"); for (char c : titulo.toCharArray()) t.append(String.format(Locale.US, "%04X", (int) c));
-    pos[3] = o.n; o.txt("3 0 obj\n<< /Title <" + t + "> /Producer (ScanCam) >>\nendobj\n");
+    pos[3] = o.n; o.txt("3 0 obj\n<< /Title <" + t + "> /Producer (Skan) >>\nendobj\n");
     byte[] buf = new byte[65536];
     for (int i = 0; i < n; i++) {
       Pagina p = pags.get(i); float[] d = pontos(p.w, p.h); int k = 4 + 3 * i;

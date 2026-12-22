@@ -35,7 +35,7 @@ final class Arquivo {
         d.paginas.add(p);
       }
       docs.put(d.id, d);
-    } catch (Exception e) { android.util.Log.w("ScanCam", "Documento ilegível: " + f.getName(), e); }
+    } catch (Exception e) { android.util.Log.w("Skan", "Documento ilegível: " + f.getName(), e); }
   }
 
   private static void salvar(Context c, Doc d) {
@@ -50,7 +50,7 @@ final class Arquivo {
       FileOutputStream o = new FileOutputStream(t);
       try { o.write(new JSONObject().put("titulo", d.titulo).put("criado", d.criado).put("grupo", d.grupo).put("etiquetas", d.etiquetas).put("enviado", d.enviado).put("remoto", d.remoto).put("lixo", d.lixo).put("favorito", d.favorito).put("foto", d.foto).put("paginas", a).toString().getBytes(StandardCharsets.UTF_8)); o.getFD().sync(); } finally { o.close(); }
       if (!t.renameTo(new File(dir, "doc.json"))) throw new IOException("renomear");
-    } catch (Exception e) { android.util.Log.e("ScanCam", "Falha ao salvar", e); }
+    } catch (Exception e) { android.util.Log.e("Skan", "Falha ao salvar", e); }
   }
 
   static synchronized Doc criar(Context c) {

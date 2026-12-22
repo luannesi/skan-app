@@ -25,7 +25,7 @@ final class Motor {
     fila.execute(new Runnable() { public void run() {
       synchronized (pendentes) { pendentes.remove(k); }
       try { processar(c, doc, pag); }
-      catch (Throwable e) { android.util.Log.e("ScanCam", "Falha na página " + k, e); Arquivo.importada(c, doc, pag, null, true); }
+      catch (Throwable e) { android.util.Log.e("Skan", "Falha na página " + k, e); Arquivo.importada(c, doc, pag, null, true); }
       avisar(doc);
     } });
   }

@@ -2,6 +2,12 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [0.2.1] - 2026-12-22
+
+### Alterado
+- O app passa a se chamar **Skan** (antes, ScanCam), no padrão de nomes da família. O identificador interno `br.luan.scancam` não muda, então a atualização entra por cima e mantém os documentos.
+- A pasta sugerida ao configurar o Google Drive passa a ser "Skan". Quem já configurou continua usando a mesma pasta.
+
 ## [0.2.0] - 2026-12-22
 
 ### Adicionado

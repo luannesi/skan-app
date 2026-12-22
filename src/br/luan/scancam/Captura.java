@@ -55,7 +55,7 @@ public class Captura extends Tela {
   }
   @Override protected void onPause() { super.onPause(); ativa = false; Motor.ui.removeCallbacks(olhar); Motor.ui.removeCallbacks(destravar); fechar(); fio.quitSafely(); fioVisao.quitSafely(); }
   private void fechar() {
-    try { if (sessao != null) sessao.close(); } catch (RuntimeException e) { android.util.Log.w("ScanCam", e); }
+    try { if (sessao != null) sessao.close(); } catch (RuntimeException e) { android.util.Log.w("Skan", e); }
     if (cam != null) cam.close(); if (leitor != null) leitor.close(); sessao = null; cam = null; leitor = null; previa = null; abrindo = false;
   }
   private void falha(String t) { fechar(); dizer(t); }
@@ -63,7 +63,7 @@ public class Captura extends Tela {
   // ---------- Câmera ----------
   private void abrir() {
     if (!ativa || cam != null || abrindo || !tv.isAvailable()) return;
-    if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) { permitir.setVisibility(View.VISIBLE); dizer("O ScanCam precisa da câmera para digitalizar"); return; }
+    if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) { permitir.setVisibility(View.VISIBLE); dizer("O Skan precisa da câmera para digitalizar"); return; }
     permitir.setVisibility(View.GONE);
     try {
       CameraManager m = (CameraManager) getSystemService(CAMERA_SERVICE); String id = null; CameraCharacteristics c = null;
@@ -77,7 +77,7 @@ public class Captura extends Tela {
         public void onDisconnected(CameraDevice d) { d.close(); if (cam == d) falha("A câmera foi usada por outro app. Feche e abra de novo."); abrindo = false; }
         public void onError(CameraDevice d, int e) { d.close(); abrindo = false; if (ativa) falha("Não consegui abrir a câmera. Feche e abra de novo."); }
       }, Motor.ui);
-    } catch (CameraAccessException e) { falha("A câmera está em uso ou bloqueada."); } catch (RuntimeException e) { android.util.Log.e("ScanCam", "abrir", e); falha("Não consegui abrir a câmera."); }
+    } catch (CameraAccessException e) { falha("A câmera está em uso ou bloqueada."); } catch (RuntimeException e) { android.util.Log.e("Skan", "abrir", e); falha("Não consegui abrir a câmera."); }
   }
   /** Maior tamanho 4:3 com o lado maior até o limite; se não houver, o maior de qualquer proporção. */
   static Size escolher(Size[] l, int max) {
@@ -89,20 +89,20 @@ public class Captura extends Tela {
     try {
       SurfaceTexture t = tv.getSurfaceTexture(); if (t == null) return; t.setDefaultBufferSize(tamPrevia.getWidth(), tamPrevia.getHeight()); final Surface s = new Surface(t); previa = cam.createCaptureRequest(CameraDevice.TEMPLATE_PREVIEW); previa.addTarget(s); final CameraDevice dona = cam;
       cam.createCaptureSession(Arrays.asList(s, leitor.getSurface()), new CameraCaptureSession.StateCallback() { public void onConfigured(CameraCaptureSession x) { if (cam != dona || !ativa) { x.close(); return; } sessao = x; repetir(); } public void onConfigureFailed(CameraCaptureSession x) { if (cam == dona) falha("Não consegui iniciar a câmera."); } }, Motor.ui);
-    } catch (Exception e) { android.util.Log.e("ScanCam", "iniciar", e); falha("Não consegui iniciar a câmera."); }
+    } catch (Exception e) { android.util.Log.e("Skan", "iniciar", e); falha("Não consegui iniciar a câmera."); }
   }
   private void comum(CaptureRequest.Builder b) { b.set(CaptureRequest.CONTROL_MODE, CaptureRequest.CONTROL_MODE_AUTO); b.set(CaptureRequest.CONTROL_AF_MODE, CaptureRequest.CONTROL_AF_MODE_CONTINUOUS_PICTURE); b.set(CaptureRequest.CONTROL_AE_MODE, CaptureRequest.CONTROL_AE_MODE_ON); if (temLuz) b.set(CaptureRequest.FLASH_MODE, luzLigada ? CaptureRequest.FLASH_MODE_TORCH : CaptureRequest.FLASH_MODE_OFF); }
   private void repetir() {
     if (sessao == null || previa == null) return;
     try { comum(previa); sessao.setRepeatingRequest(previa.build(), new CameraCaptureSession.CaptureCallback() { public void onCaptureCompleted(CameraCaptureSession s, CaptureRequest q, TotalCaptureResult r) { Integer a = r.get(CaptureResult.CONTROL_AF_STATE); focado = a == null || (a != CaptureResult.CONTROL_AF_STATE_PASSIVE_SCAN && a != CaptureResult.CONTROL_AF_STATE_ACTIVE_SCAN); } }, mao); }
-    catch (Exception e) { android.util.Log.e("ScanCam", "repetir", e); }
+    catch (Exception e) { android.util.Log.e("Skan", "repetir", e); }
   }
   private void fotografar() {
     if (sessao == null || fotografando) return; fotografando = true; armado = false; capturado = suave == null ? null : suave.clone(); firmes = 0; disparo.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY); dizer("Fotografando, mantenha firme");
     try {
       CaptureRequest.Builder b = cam.createCaptureRequest(CameraDevice.TEMPLATE_STILL_CAPTURE); b.addTarget(leitor.getSurface()); comum(b); b.set(CaptureRequest.JPEG_ORIENTATION, orientacao); b.set(CaptureRequest.JPEG_QUALITY, (byte) 95);
       sessao.capture(b.build(), new CameraCaptureSession.CaptureCallback() { public void onCaptureFailed(CameraCaptureSession s, CaptureRequest q, CaptureFailure f) { Motor.ui.post(destravar); } }, mao); Motor.ui.postDelayed(destravar, 8000);
-    } catch (Exception e) { android.util.Log.e("ScanCam", "fotografar", e); destravar.run(); }
+    } catch (Exception e) { android.util.Log.e("Skan", "fotografar", e); destravar.run(); }
   }
   private final Runnable destravar = new Runnable() { public void run() { Motor.ui.removeCallbacks(this); if (!fotografando) return; fotografando = false; armado = true; aviso = SystemClock.uptimeMillis() + 2500; dizer("A foto falhou. Tente de novo."); if (concluirDepois) { concluirDepois = false; sair(); } } };
   /** Recebe o JPEG no fio da câmera, grava e põe na fila. */
@@ -111,10 +111,10 @@ public class Captura extends Tela {
     try { i = r.acquireNextImage(); if (i == null) return; ByteBuffer b = i.getPlanes()[0].getBuffer(); d = new byte[b.remaining()]; b.get(d); } catch (IllegalStateException e) { return; } finally { if (i != null) i.close(); }
     final Context c = getApplicationContext(); boolean ok = false;
     if (varios) {
-      final File f = new File(pastaVarios(c), UUID.randomUUID() + ".jpg"); try { FileOutputStream o = new FileOutputStream(f); try { o.write(d); } finally { o.close(); } ok = true; } catch (IOException e) { android.util.Log.e("ScanCam", "gravar foto", e); }
+      final File f = new File(pastaVarios(c), UUID.randomUUID() + ".jpg"); try { FileOutputStream o = new FileOutputStream(f); try { o.write(d); } finally { o.close(); } ok = true; } catch (IOException e) { android.util.Log.e("Skan", "gravar foto", e); }
       final boolean bom = ok; Motor.ui.post(new Runnable() { public void run() { Motor.ui.removeCallbacks(destravar); fotografando = false; concluirDepois = false; armado = true; if (!bom) { dizer("Sem espaço para salvar a foto"); return; } if (isFinishing()) return; bordas.piscar(); abrirVarios(new ArrayList<String>(Collections.singletonList(f.getPath())), doc); } }); return;
     }
-    try { synchronized (this) { if (doc == null) doc = Arquivo.criar(c).id; } Arquivo.Pagina p = new Arquivo.Pagina(); FileOutputStream o = new FileOutputStream(Arquivo.camera(c, doc, p.id)); try { o.write(d); } finally { o.close(); } Arquivo.incluir(c, doc, p, -1); Motor.pedir(c, doc, p.id); ok = true; } catch (IOException e) { android.util.Log.e("ScanCam", "gravar foto", e); }
+    try { synchronized (this) { if (doc == null) doc = Arquivo.criar(c).id; } Arquivo.Pagina p = new Arquivo.Pagina(); FileOutputStream o = new FileOutputStream(Arquivo.camera(c, doc, p.id)); try { o.write(d); } finally { o.close(); } Arquivo.incluir(c, doc, p, -1); Motor.pedir(c, doc, p.id); ok = true; } catch (IOException e) { android.util.Log.e("Skan", "gravar foto", e); }
     final boolean certo = ok; Motor.ui.post(new Runnable() { public void run() { Motor.ui.removeCallbacks(destravar); fotografando = false; if (certo) { salvas++; bordas.piscar(); dizer(salvas == 1 ? "Página salva. Vire para a próxima ou conclua." : salvas + " páginas salvas. Vire para a próxima ou conclua."); } else { armado = true; dizer("Sem espaço para salvar a foto"); } aviso = SystemClock.uptimeMillis() + 2500; rotulos(); if (concluirDepois) { concluirDepois = false; sair(); } } });
   }
 
@@ -123,8 +123,8 @@ public class Captura extends Tela {
     if (!ativa) return; Motor.ui.postDelayed(this, 130); if (analisando || sessao == null || fotografando || !tv.isAvailable()) return;
     if (quadro == null) { int l = varios ? 400 : 320, m = Math.round(l * tv.getWidth() / (float) Math.max(1, tv.getHeight())); quadro = Bitmap.createBitmap(Math.max(120, m), l, Bitmap.Config.ARGB_8888); }
     tv.getBitmap(quadro); final int w = quadro.getWidth(), h = quadro.getHeight(); final int[] p = Motor.pixels(quadro); analisando = true;
-    if (varios) { maoVisao.post(new Runnable() { public void run() { List<float[]> v = new ArrayList<float[]>(); try { v = Visao.detectarVarios(p, w, h); } catch (RuntimeException e) { android.util.Log.w("ScanCam", e); } final List<float[]> r = v; Motor.ui.post(new Runnable() { public void run() { analisando = false; if (!ativa || fotografando || !varios) return; bordas.mostrar(r); dizer(r.isEmpty() ? "Espalhe os itens, sem encostar um no outro" : r.size() == 1 ? "1 item encontrado. Toque para fotografar." : r.size() + " itens encontrados. Toque para fotografar."); } }); } }); return; }
-    maoVisao.post(new Runnable() { public void run() { float[] q = null; try { q = Visao.detectar(Visao.cinza(p), w, h); } catch (RuntimeException e) { android.util.Log.w("ScanCam", e); } final float[] r = q; Motor.ui.post(new Runnable() { public void run() { analisando = false; if (ativa && !fotografando && !varios) avaliar(r); } }); } });
+    if (varios) { maoVisao.post(new Runnable() { public void run() { List<float[]> v = new ArrayList<float[]>(); try { v = Visao.detectarVarios(p, w, h); } catch (RuntimeException e) { android.util.Log.w("Skan", e); } final List<float[]> r = v; Motor.ui.post(new Runnable() { public void run() { analisando = false; if (!ativa || fotografando || !varios) return; bordas.mostrar(r); dizer(r.isEmpty() ? "Espalhe os itens, sem encostar um no outro" : r.size() == 1 ? "1 item encontrado. Toque para fotografar." : r.size() + " itens encontrados. Toque para fotografar."); } }); } }); return; }
+    maoVisao.post(new Runnable() { public void run() { float[] q = null; try { q = Visao.detectar(Visao.cinza(p), w, h); } catch (RuntimeException e) { android.util.Log.w("Skan", e); } final float[] r = q; Motor.ui.post(new Runnable() { public void run() { analisando = false; if (ativa && !fotografando && !varios) avaliar(r); } }); } });
   } };
   static float distancia(float[] a, float[] b) { float m = 0; for (int i = 0; i < 8; i += 2) m = Math.max(m, (float) Math.hypot(a[i] - b[i], a[i + 1] - b[i + 1])); return m; }
   private void avaliar(float[] q) {

@@ -43,8 +43,8 @@ public class Drive extends Tela implements Motor.Ouvinte {
   }
   private TextView acaoEsq(String t, int c, Runnable r) { TextView v = acao(t, cor(c), r); v.setGravity(Gravity.CENTER_VERTICAL); v.setPadding(0, 0, 0, 0); return v; }
   private void copiarCodigo() {
-    try { InputStream e = getAssets().open("drive.gs"); ByteArrayOutputStream o = new ByteArrayOutputStream(); byte[] b = new byte[8192]; int n; while ((n = e.read(b)) > 0) o.write(b, 0, n); e.close(); ClipData d = ClipData.newPlainText("ScanCam", new String(o.toByteArray(), StandardCharsets.UTF_8).replace("__CHAVE__", Nuvem.chave(this)));
-      PersistableBundle x = new PersistableBundle(); x.putBoolean("android.content.extra.IS_SENSITIVE", true); try { ClipDescription.class.getMethod("setExtras", PersistableBundle.class).invoke(d.getDescription(), x); } catch (Exception i) { android.util.Log.w("ScanCam", i.toString()); }
+    try { InputStream e = getAssets().open("drive.gs"); ByteArrayOutputStream o = new ByteArrayOutputStream(); byte[] b = new byte[8192]; int n; while ((n = e.read(b)) > 0) o.write(b, 0, n); e.close(); ClipData d = ClipData.newPlainText("Skan", new String(o.toByteArray(), StandardCharsets.UTF_8).replace("__CHAVE__", Nuvem.chave(this)));
+      PersistableBundle x = new PersistableBundle(); x.putBoolean("android.content.extra.IS_SENSITIVE", true); try { ClipDescription.class.getMethod("setExtras", PersistableBundle.class).invoke(d.getDescription(), x); } catch (Exception i) { android.util.Log.w("Skan", i.toString()); }
       ((ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(d); aviso("Código copiado"); } catch (IOException e) { aviso("Não consegui copiar o código."); }
   }
   private interface Pronto { void ok(JSONObject r) throws JSONException; }
@@ -67,7 +67,7 @@ public class Drive extends Tela implements Motor.Ouvinte {
     b.setPositiveButton("Usar esta pasta", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int i) { SharedPreferences p = Nuvem.cfg(Drive.this); if (!id.equals(p.getString("pasta", ""))) { Arquivo.esquecerEnvios(Drive.this); p.edit().remove("indice").apply(); } p.edit().putString("pasta", id).putString("pastaNome", nome).putBoolean("ligada", true).putString("erro", "").apply(); Nuvem.agendar(Drive.this); montar(); } }).show();
   }
   private void nova(final String pai, final List<String> trilha) {
-    final EditText e = campo("Nome da pasta", "ScanCam"); FrameLayout q = new FrameLayout(this); q.setPadding(dp(24), dp(16), dp(24), 0); q.addView(e);
+    final EditText e = campo("Nome da pasta", "Skan"); FrameLayout q = new FrameLayout(this); q.setPadding(dp(24), dp(16), dp(24), 0); q.addView(e);
     new AlertDialog.Builder(this).setTitle("Nova pasta").setView(q).setNegativeButton("Cancelar", null).setPositiveButton("Criar", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int i) { String n = e.getText().toString().trim(); if (n.isEmpty()) return; try { pedir(Nuvem.cfg(Drive.this).getString("url", ""), new JSONObject().put("acao", "criar").put("pasta", pai).put("nome", n), new Pronto() { public void ok(JSONObject r) throws JSONException { List<String> t = new ArrayList<String>(trilha); t.add(pai); navegar(r.getString("id"), t); } }); } catch (JSONException x) { throw new IllegalStateException(x); } } }).show();
   }
   private void desconectar() { new AlertDialog.Builder(this).setTitle("Desconectar do Google Drive?").setMessage("As cópias já feitas continuam no Drive. Para encerrar de vez, exclua também a implantação no Apps Script.").setNegativeButton("Cancelar", null).setPositiveButton("Desconectar", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int i) { Nuvem.cancelar(Drive.this); Nuvem.cfg(Drive.this).edit().clear().apply(); Arquivo.esquecerEnvios(Drive.this); montar(); } }).show(); }

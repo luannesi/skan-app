@@ -26,7 +26,7 @@ public class Varios extends Tela {
     ocupado = true; area.b = null; area.itens.clear(); area.ativo = -1; atualizar(); final File f = new File(fotos.get(atual));
     Motor.fila.execute(new Runnable() { public void run() {
       Bitmap m = null; List<float[]> l = new ArrayList<float[]>();
-      try { Bitmap g = Motor.abrir(f, 2000); m = Motor.reduzir(g, 1600); if (m != g) g.recycle(); l = Motor.detectarVarios(m); } catch (Throwable e) { android.util.Log.e("ScanCam", "varios", e); }
+      try { Bitmap g = Motor.abrir(f, 2000); m = Motor.reduzir(g, 1600); if (m != g) g.recycle(); l = Motor.detectarVarios(m); } catch (Throwable e) { android.util.Log.e("Skan", "varios", e); }
       final Bitmap b = m; final List<float[]> q = l;
       Motor.ui.post(new Runnable() { public void run() { if (isDestroyed()) return; ocupado = false; if (b == null) { aviso("Não consegui abrir esta foto."); proxima(); return; } area.b = b; area.itens.addAll(q); atualizar(); } });
     } });
@@ -42,7 +42,7 @@ public class Varios extends Tela {
     if (ocupado) return; if (area.itens.isEmpty()) { aviso("Adicione pelo menos um item."); return; } ocupado = true; area.ativo = -1; atualizar();
     final List<float[]> l = new ArrayList<float[]>(area.itens); final File f = new File(fotos.get(atual)); final Context c = getApplicationContext(); final String alvo = doc != null ? doc : juntos ? ultimoDoc : null; final boolean j = juntos;
     Motor.fila.execute(new Runnable() { public void run() {
-      String d = null; boolean ok = false; try { d = Motor.separar(c, f, l, alvo, j); ok = true; } catch (Throwable e) { android.util.Log.e("ScanCam", "separar", e); }
+      String d = null; boolean ok = false; try { d = Motor.separar(c, f, l, alvo, j); ok = true; } catch (Throwable e) { android.util.Log.e("Skan", "separar", e); }
       final String u = d; final boolean bom = ok; if (ok) f.delete();
       Motor.ui.post(new Runnable() { public void run() { if (isDestroyed()) return; ocupado = false; if (!bom) { aviso("Não consegui separar os itens. Verifique o espaço livre."); atualizar(); return; } total += l.size(); if (u != null) ultimoDoc = u; proxima(); } });
     } });

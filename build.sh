@@ -11,7 +11,7 @@ dalvik-exchange --dex --min-sdk-version=26 --output=out/classes.dex obj
 aapt package -f -M AndroidManifest.xml -S res -A assets -I $J -F out/u.apk
 (cd out && aapt add u.apk classes.dex >/dev/null)
 zipalign -f 4 out/u.apk out/a.apk
-[ -f k.jks ] || keytool -genkeypair -keystore k.jks -storepass "$(cat segredo.txt)" -keypass "$(cat segredo.txt)" -alias k -keyalg RSA -keysize 2048 -validity 9000 -dname CN=ScanCam
-apksigner sign --ks k.jks --ks-pass file:segredo.txt --out entrega/ScanCam.apk out/a.apk
-apksigner verify entrega/ScanCam.apk && echo ASSINADO
+[ -f k.jks ] || keytool -genkeypair -keystore k.jks -storepass "$(cat segredo.txt)" -keypass "$(cat segredo.txt)" -alias k -keyalg RSA -keysize 2048 -validity 9000 -dname CN=Skan
+apksigner sign --ks k.jks --ks-pass file:segredo.txt --out entrega/Skan.apk out/a.apk
+apksigner verify entrega/Skan.apk && echo ASSINADO
 rm -f entrega/*.idsig

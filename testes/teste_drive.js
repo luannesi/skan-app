@@ -7,7 +7,7 @@ const ctx = vm.createContext({ console, DriveApp: { getRootFolder: () => raiz, g
 vm.runInContext(fs.readFileSync(__dirname + '/../assets/drive.gs', 'utf8').replace('__CHAVE__', 'k1'), ctx);
 const pedir = o => JSON.parse(ctx.doPost({ postData: { contents: JSON.stringify(o) } }));
 assert.equal(pedir({ chave: 'errada', acao: 'pastas' }).erro, 'chave');
-const nova = pedir({ chave: 'k1', acao: 'criar', pasta: '', nome: 'ScanCam' }); assert.equal(pedir({ chave: 'k1', acao: 'pastas', pasta: '' }).pastas[0].nome, 'ScanCam');
+const nova = pedir({ chave: 'k1', acao: 'criar', pasta: '', nome: 'Skan' }); assert.equal(pedir({ chave: 'k1', acao: 'pastas', pasta: '' }).pastas[0].nome, 'Skan');
 const env = (nome, data, anterior) => pedir({ chave: 'k1', acao: 'enviar', pasta: nova.id, data, nome, mime: 'application/pdf', anterior, dados: Buffer.from('conteúdo ' + nome).toString('base64') });
 const a = env('A.pdf', '2026-12-22', ''), b = env('B.pdf', '2026-12-22', ''), c = env('A2.pdf', '2026-12-22', a.id); env('C.pdf', '2026-12-23', 'inexistente');
 const p = arqs[nova.id]; assert.deepEqual(p.p.map(x => x.n), ['2026-12-22', '2026-12-23']); assert.equal(p.p[0].a.length, 3); assert(arqs[a.id].lixo && !arqs[b.id].lixo && !arqs[c.id].lixo); assert.equal(arqs[b.id].b.d.toString(), 'conteúdo B.pdf');

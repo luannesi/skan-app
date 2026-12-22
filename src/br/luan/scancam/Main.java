@@ -19,7 +19,7 @@ public class Main extends Tela implements Motor.Ouvinte {
     if (!limpou) { limpou = true; Arquivo.limpar(this); for (File p : ouVazio(Provedor.pasta(this).listFiles())) { for (File f : ouVazio(p.listFiles())) f.delete(); p.delete(); } for (File f : ouVazio(pastaVarios(this).listFiles())) f.delete(); }
     if (s != null) filtro = s.getString("filtro", "");
     LinearLayout r = preparar(); r.setPadding(dp(24), dp(16), dp(24), dp(16)); r.setFocusableInTouchMode(true);
-    LinearLayout topo = linha(); topo.addView(medio("ScanCam", 24, cor(R.color.texto)), new LinearLayout.LayoutParams(0, -2, 1));
+    LinearLayout topo = linha(); topo.addView(medio("Skan", 24, cor(R.color.texto)), new LinearLayout.LayoutParams(0, -2, 1));
     topo.addView(acao("Importar", cor(R.color.acento), new Runnable() { public void run() { importarMenu(); } })); topo.addView(acao("Mais", cor(R.color.acento), new Runnable() { public void run() {
       new AlertDialog.Builder(Main.this).setItems(new String[]{"Cópia no Google Drive", "Lixeira"}, new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int i) { startActivity(new Intent(Main.this, i == 0 ? Drive.class : Lixeira.class)); } }).show(); } })); r.addView(topo);
     busca = campo("Buscar por nome, pasta ou etiqueta", ""); busca.addTextChangedListener(new TextWatcher() { public void beforeTextChanged(CharSequence c, int a, int b, int d) {} public void onTextChanged(CharSequence c, int a, int b, int d) {} public void afterTextChanged(Editable e) { termo = e.toString(); atualizar(); } }); r.addView(busca, lp(-1, -2, 0, 0, 8, 0, 8));
