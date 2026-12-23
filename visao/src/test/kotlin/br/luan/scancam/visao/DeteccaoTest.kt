@@ -18,7 +18,7 @@ class DeteccaoTest {
     private class Caso(val nome: String, val foto: BufferedImage, val cantos: List<FloatArray>)
 
     private fun casos(pasta: String): List<Caso> =
-        recurso("/$pasta/gabarito.txt").bufferedReader().readLines().filter { it.isNotBlank() }.map { linha ->
+        recurso("/$pasta/gabarito-cantos.txt").bufferedReader().readLines().filter { it.isNotBlank() }.map { linha ->
             val c = linha.split(" ")
             val valores =
                 c

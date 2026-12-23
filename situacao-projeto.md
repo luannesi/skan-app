@@ -4,7 +4,7 @@ Atualizado em 23/12/2026. Todo pull request atualiza este arquivo.
 
 | | |
 |---|---|
-| Versão no código | 0.3.0 |
+| Versão no código | 0.4.0 |
 | Situação | Em teste. Compila e passa nos testes automáticos; a câmera ainda não foi conferida em um celular |
 
 ## Pendências
@@ -12,7 +12,7 @@ Atualizado em 23/12/2026. Todo pull request atualiza este arquivo.
 - [ ] Conferir a câmera no celular: prévia, foto automática, luz e botões de volume
 - [ ] Fotografar folhas e mesas reais e anotar onde a detecção erra
 - [ ] Instalar por cima da versão 0.2.1 e conferir os documentos
-- [ ] Criar os *secrets* da chave de assinatura ([docs/ASSINATURA.md](docs/ASSINATURA.md))
+- [ ] Criar os *secrets* da chave de assinatura ([docs/assinatura-apk.md](docs/assinatura-apk.md))
 - [ ] Restaurar documentos a partir da cópia no Drive (o índice já é enviado)
 
 ## Decisões

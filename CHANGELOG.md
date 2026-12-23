@@ -2,6 +2,12 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [0.4.0] - 2026-12-23
+
+### Alterado
+- PDF, JPG e cópia no Drive saem com nome no padrão do guia: `2026-12-23_contrato-de-locacao_v01.pdf`. A versão sobe quando as páginas mudam.
+- Arquivos do repositório renomeados pelo guia de nomenclatura, com conferência na CI ([ADR 0012](docs/adr/familia/0012-especificacoes-e-nomes.md)).
+
 ## [0.3.0] - 2026-12-23
 
 ### Adicionado

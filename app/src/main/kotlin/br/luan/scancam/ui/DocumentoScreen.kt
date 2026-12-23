@@ -170,7 +170,7 @@ fun DocumentoScreen(modelo: Modelo, doc: String, onAbrir: (Rota) -> Unit, onVolt
                 if (ui.modo.isFull) {
                     ActionRow("Salvar PDF no celular", {
                         fechar()
-                        salvar.launch(Exportar.nomeDeArquivo(d.titulo) + ".pdf")
+                        salvar.launch(Exportar.nomeDoPdf(contexto, d))
                     }, icon = AppIcons.Download, inset = 0.dp)
                     ActionRow("Imprimir", {
                         exportar(pdf = true) { contexto.imprimir(it.first(), d.paginas.size) }

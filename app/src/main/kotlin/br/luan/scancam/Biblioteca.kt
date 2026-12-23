@@ -50,6 +50,9 @@ data class Doc(
     val lixo: Long = 0,
     val favorito: Boolean = false,
     val foto: Boolean = false,
+    /** Páginas da última saída (PDF, JPG ou cópia) e o número da versão que ela levou no nome do arquivo. */
+    val saida: String = "",
+    val versaoDaSaida: Int = 0,
     val paginas: List<Pagina> = emptyList(),
 ) {
     /** Muda sempre que o conteúdo ou o nome muda; diz se a cópia no Drive está em dia. */
@@ -58,6 +61,9 @@ data class Doc(
             val s = titulo + paginas.joinToString("") { "|${it.id}.${it.versao}" }
             return Integer.toHexString(s.hashCode()) + "-" + paginas.size
         }
+
+    /** Só as páginas: renomear o documento não cria uma versão nova do arquivo. */
+    val conteudo: String get() = paginas.joinToString("|") { "${it.id}.${it.versao}" }
 
     val naCopia: Boolean get() = estado == enviado
 }
@@ -152,6 +158,12 @@ class Biblioteca private constructor(private val raiz: File) {
 
     fun enviado(doc: String, conteudo: String, remoto: String) = mudar(doc) { it.copy(enviado = conteudo, remoto = remoto) }
 
+    /** Número da versão no nome do arquivo que vai sair: sobe quando as páginas mudaram desde a última saída. */
+    fun versaoParaSair(doc: String): Int {
+        mudar(doc) { if (it.saida == it.conteudo) it else it.copy(saida = it.conteudo, versaoDaSaida = it.versaoDaSaida + 1) }
+        return doc(doc)?.versaoDaSaida ?: 1
+    }
+
     fun esquecerEnvios() = estado.value.keys.forEach { id -> mudar(id) { it.copy(enviado = "", remoto = "") } }
 
     fun incluir(doc: String, p: Pagina, em: Int = Int.MAX_VALUE) =
@@ -238,6 +250,8 @@ class Biblioteca private constructor(private val raiz: File) {
                 lixo = o.optLong("lixo"),
                 favorito = o.optBoolean("favorito"),
                 foto = o.optBoolean("foto"),
+                saida = o.optString("saida"),
+                versaoDaSaida = o.optInt("versaoDaSaida"),
                 paginas = List(paginas.length()) { paraPagina(paginas.getJSONObject(it)) },
             )
         }
@@ -277,6 +291,8 @@ class Biblioteca private constructor(private val raiz: File) {
                 .put("lixo", d.lixo)
                 .put("favorito", d.favorito)
                 .put("foto", d.foto)
+                .put("saida", d.saida)
+                .put("versaoDaSaida", d.versaoDaSaida)
                 .put("paginas", paginas)
         }
     }

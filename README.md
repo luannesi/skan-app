@@ -43,9 +43,9 @@ Instalação nova começa no **Minimalista**. A troca fica em Ajustes e não apa
 Os testes conferem uma amostra. Para gerar o conjunto inteiro (60 folhas e 30 mesas, com gabarito):
 
 ```bash
-python3 visao/ferramentas/gerar_fotos.py /tmp/fotos
-python3 visao/ferramentas/gerar_mesas.py /tmp/mesas
-node ferramentas/teste_drive.js   # confere o script do Google Drive
+python3 visao/ferramentas/gerar-fotos.py /tmp/fotos
+python3 visao/ferramentas/gerar-mesas.py /tmp/mesas
+node ferramentas/testar-drive.js   # confere o script do Google Drive
 ```
 
 Na última medição: 108 de 120 detecções de folha certas e 142 de 155 itens certos. As falhas são folha escura em mesa escura e cartão da mesma cor da mesa. São imagens simuladas: fotos reais podem dar outro resultado.
@@ -65,6 +65,6 @@ Para testar no celular sem compilar, baixe o APK em *Releases* › **Versão de 
 
 - [Decisões da família](docs/adr/familia/README.md) e [decisões deste app](docs/adr/app/README.md)
 - [CONTRIBUTING.md](CONTRIBUTING.md): fluxo, commits, telas novas e base comum
-- [STATUS.md](STATUS.md): situação e pendências
+- [situacao-projeto.md](situacao-projeto.md): situação e pendências
 - [CHANGELOG.md](CHANGELOG.md): o que mudou em cada versão
-- [docs/ASSINATURA.md](docs/ASSINATURA.md): chave de assinatura e publicação
+- [docs/assinatura-apk.md](docs/assinatura-apk.md): chave de assinatura e publicação

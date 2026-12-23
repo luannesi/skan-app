@@ -20,15 +20,15 @@ android {
         applicationId = "br.luan.scancam"
         minSdk = 30
         targetSdk = 36
-        versionCode = 4
-        versionName = "0.3.0"
+        versionCode = 5
+        versionName = "0.4.0"
     }
 
-    // Chave fixa das versões publicadas, vinda do ambiente (docs/ASSINATURA.md).
+    // Chave fixa das versões publicadas, vinda do ambiente (docs/assinatura-apk.md).
     val storeFromEnv = System.getenv("SIGNING_STORE_FILE")
     signingConfigs {
         create("teste") {
-            storeFile = rootProject.file("familia/chave-de-teste/teste.jks")
+            storeFile = rootProject.file("familia/chave-de-teste/chave-teste.jks")
             storePassword = "***"
             keyAlias = "t"
             keyPassword = "***"

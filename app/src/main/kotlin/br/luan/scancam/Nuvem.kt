@@ -65,7 +65,7 @@ class Nuvem private constructor(private val contexto: Context) {
     /** O código do Apps Script, já com a chave. */
     fun codigo(): String =
         contexto.assets
-            .open("drive.gs")
+            .open("script-drive.gs")
             .use { it.readBytes() }
             .decodeToString()
             .replace("__CHAVE__", chave)

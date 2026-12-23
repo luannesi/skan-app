@@ -60,7 +60,7 @@ class BibliotecaTest {
         val o = JSONObject(File(raiz, "11111111-2222/doc.json").readText())
         val antes = JSONObject(antigo)
         assertEquals("Contrato novo", o.getString("titulo"))
-        assertEquals(antes.keys().asSequence().toSet(), o.keys().asSequence().toSet())
+        assertEquals(antes.keys().asSequence().toSet() + setOf("saida", "versaoDaSaida"), o.keys().asSequence().toSet())
         assertEquals(
             antes
                 .getJSONArray("paginas")
@@ -143,10 +143,27 @@ class BibliotecaTest {
         assertEquals(2, filtrar(docs, "  ", Filtro.Todos).size)
     }
 
-    @Test fun nomeDeArquivoSeguro() {
-        assertEquals("a-b-c", Exportar.nomeDeArquivo(" a/b:c "))
-        assertEquals("Documento", Exportar.nomeDeArquivo("..."))
-        assertEquals(80, Exportar.nomeDeArquivo("x".repeat(200)).length)
+    @Test fun nomeDeArquivoPeloGuia() {
+        val criado = java.util.GregorianCalendar(2026, 11, 23, 6, 13).timeInMillis
+        val d = Doc("1", "Contrato de Locação: apartamento 12, bloco B", criado)
+        assertEquals("2026-12-23_contrato-de-locacao-apartamento-12_v01.pdf", Exportar.nome(d, 1, "pdf"))
+        assertEquals("2026-12-23_SKAN_002_contrato-de-locacao-apartamento-12_v03.jpg", Exportar.nome(d, 3, "jpg", 2))
+        assertEquals("documento-0613-2", Exportar.descricao("Documento 23/12/2026 06:13 (2)"))
+        assertEquals("documento-recibo", Exportar.descricao("Recibo"))
+        assertEquals("documento-digitalizado", Exportar.descricao("..."))
+    }
+
+    @Test fun versaoDoArquivoSobeSoQuandoAsPaginasMudam() {
+        gravarAntigo()
+        val b = Biblioteca.em(raiz)
+        val id = "11111111-2222"
+        assertEquals(1, b.versaoParaSair(id))
+        assertEquals(1, b.versaoParaSair(id))
+        b.renomear(id, "Outro nome")
+        assertEquals("renomear não conta", 1, b.versaoParaSair(id))
+        b.mover(id, 0, 1)
+        assertEquals(2, b.versaoParaSair(id))
+        assertEquals("continua depois de reabrir", 2, Biblioteca.em(raiz).versaoParaSair(id))
     }
 
     @Test fun respostasDoScript() {

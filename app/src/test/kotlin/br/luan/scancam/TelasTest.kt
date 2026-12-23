@@ -58,7 +58,7 @@ class TelasTest {
 
         // Uma folha, do JPEG da câmera à página pronta.
         val doc = b.criar()
-        repeat(3) { modelo.motor.guardar(doc, recurso("folha.jpg")) }
+        repeat(3) { modelo.motor.guardar(doc, recurso("folha-teste.jpg")) }
         b.renomear(doc, "Contrato de aluguel")
 
         fun prontas(id: String) = b.doc(id)!!.paginas.all { b.pronta(id, it).exists() }
@@ -69,7 +69,7 @@ class TelasTest {
         assertEquals("proporção de A4", 1.414, h / w.toDouble(), .02)
 
         // Uma mesa com quatro itens, cada um em seu documento.
-        val mesa = modelo.motor.novaFotoVarios().apply { writeBytes(recurso("mesa.jpg")) }
+        val mesa = modelo.motor.novaFotoVarios().apply { writeBytes(recurso("mesa-teste.jpg")) }
         val itens = Fotos.detectarVarios(Fotos.abrir(mesa, 1600))
         assertEquals(4, itens.size)
         runBlocking { modelo.motor.separar(mesa, itens, null, juntos = false) }
@@ -126,7 +126,7 @@ class TelasTest {
         voltar()
 
         val pdf = runBlocking { modelo.exportar(doc, pdf = true) }!!.single()
-        assertEquals("Contrato de aluguel.pdf", pdf.name)
+        assertTrue(pdf.name, Regex("\\d{4}-\\d{2}-\\d{2}_contrato-de-aluguel_v01\\.pdf").matches(pdf.name))
         assertTrue(pdf.length() > 100_000)
 
         compose.onNodeWithContentDescription("Excluir a página").performClick()

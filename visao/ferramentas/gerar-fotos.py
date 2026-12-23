@@ -44,5 +44,5 @@ for bg in ['madeira', 'escuro', 'claro', 'cinza']:
             if rep == 2:
                 d = (xx - W * .5) * np.cos(a) + (yy - H * .5) * np.sin(a); luz = luz * (1 - .42 / (1 + np.exp(-d / 40)))
             im = np.clip(im * luz[..., None] * [.94, 1, 1.04] + rng.normal(0, 5, im.shape), 0, 255).astype(np.uint8)
-            n = f'{i:02d}_{bg}_{tipo}_{rep}'; cv2.imwrite(f'{out}/{n}.jpg', im, [1, 92]); gab.append(n + ' ' + ' '.join(f'{v:.5f}' for v in (c / [W, H]).ravel())); i += 1
-open(out + '/gabarito.txt', 'w').write('\n'.join(gab))
+            n = f'{i:02d}-{bg}-{tipo}-{rep}'; cv2.imwrite(f'{out}/{n}.jpg', im, [1, 92]); gab.append(n + ' ' + ' '.join(f'{v:.5f}' for v in (c / [W, H]).ravel())); i += 1
+open(out + '/gabarito-cantos.txt', 'w').write('\n'.join(gab))

@@ -36,6 +36,6 @@ for k in ['madeira', 'escura', 'cinza', 'clara', 'azul']:
             so = cv2.GaussianBlur(np.roll(al[..., 0], (9, 8), (0, 1)), (21, 21), 0)[..., None]; im = im * (1 - .3 * so * (1 - al)); im = im * (1 - al) + cv2.warpPerspective(p.astype(np.float32), M, (W, H), borderMode=cv2.BORDER_REPLICATE) * al; quads.append(c)
         an = rng.uniform(0, 6.28); luz = .85 + .3 * ((xx / W - .5) * np.cos(an) + (yy / H - .5) * np.sin(an))
         if modo == 'sombra': luz = luz * (1 - .35 / (1 + np.exp(-((xx - W / 2) * np.cos(an) + (yy - H / 2) * np.sin(an)) / 60)))
-        im = np.clip(im * luz[..., None] + rng.normal(0, 5, im.shape), 0, 255).astype(np.uint8); n = f'{i:02d}_{k}_{modo}'; cv2.imwrite(f'{out}/{n}.jpg', im, [1, 92]); i += 1
+        im = np.clip(im * luz[..., None] + rng.normal(0, 5, im.shape), 0, 255).astype(np.uint8); n = f'{i:02d}-{k}-{modo}'; cv2.imwrite(f'{out}/{n}.jpg', im, [1, 92]); i += 1
         gab.append(n + ' ' + ' '.join(f'{v:.5f}' for c in quads for v in (c / [W, H]).ravel()))
-open(out + '/gabarito.txt', 'w').write('\n'.join(gab))
+open(out + '/gabarito-cantos.txt', 'w').write('\n'.join(gab))
