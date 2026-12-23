@@ -1,6 +1,5 @@
 package br.luan.scancam.ui
 
-import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
@@ -39,21 +38,19 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import br.luan.familia.ActionRow
 import br.luan.familia.AppFilterChip
 import br.luan.familia.AppIcons
-import br.luan.familia.AppTopBar
-import br.luan.familia.BottomActions
 import br.luan.familia.EmptyState
 import br.luan.familia.Familia
-import br.luan.familia.FilterRow
+import br.luan.familia.HomeAction
 import br.luan.familia.IconAction
 import br.luan.familia.LineIcon
-import br.luan.familia.PrimaryButton
-import br.luan.familia.SearchField
-import br.luan.familia.SecondaryButton
+import br.luan.familia.ListPage
+import br.luan.familia.MainScreen
 import br.luan.familia.SectionLabel
 import br.luan.familia.Space
 import br.luan.familia.ThinDivider
 import br.luan.familia.ZenFocus
 import br.luan.familia.ZenHome
+import br.luan.familia.dayLabel
 import br.luan.scancam.Biblioteca
 import br.luan.scancam.Doc
 import br.luan.scancam.Filtro
@@ -79,47 +76,42 @@ fun ListaScreen(modelo: Modelo, onAbrir: (Rota) -> Unit) {
     // No Zen, a lista é uma segunda tela, aberta pelo link.
     var abertos by rememberSaveable { mutableStateOf(false) }
     val zen = ui.modo.isUltra
-    BackHandler(zen && abertos) { abertos = false }
-
-    if (zen && !abertos) {
-        ZenInicio(modelo, todos, prontas, onAbrir, { abertos = true })
-    } else {
-        Column(Modifier.fillMaxSize()) {
-            AppTopBar(if (zen) "Documentos" else "Skan", onBack = if (zen) ({ abertos = false }) else null) {
-                if (!zen) {
-                    IconAction(AppIcons.Images, "Importar da galeria", { importando = true })
-                    IconAction(AppIcons.Settings, "Ajustes", { onAbrir(Rota(Tela.AJUSTES)) })
-                }
-            }
-            if (!zen && todos.isNotEmpty()) {
-                SearchField(ui.termo, modelo::buscar, placeholder = if (ui.modo.isFull) "Buscar por nome, pasta ou etiqueta" else "Buscar")
-            }
-            if (ui.modo.isFull) Filtros(todos, ui.filtro, modelo::filtrar)
-            LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
-                if (visiveis.isEmpty()) {
-                    item {
-                        if (todos.isEmpty()) {
-                            EmptyState("Nenhum documento ainda", "Digitalize uma folha ou fotografe vários itens de uma vez sobre a mesa.")
-                        } else {
-                            EmptyState("Nada encontrado", "Tente outro nome.")
-                        }
+    val digitalizar = HomeAction("Digitalizar", AppIcons.Scan) { onAbrir(Rota(Tela.CAMERA)) }
+    val lista = @Composable { espaco: Modifier ->
+        LazyColumn(espaco.fillMaxWidth()) {
+            if (visiveis.isEmpty()) {
+                item {
+                    if (todos.isEmpty()) {
+                        EmptyState("Nenhum documento ainda", "Digitalize uma folha ou fotografe vários itens de uma vez sobre a mesa.")
+                    } else {
+                        EmptyState("Nada encontrado", "Tente outro nome ou tire os filtros.")
                     }
                 }
-                itemsIndexed(visiveis, key = { _, d -> d.id }) { i, d ->
-                    val dia = dia(d.criado)
-                    val primeiro = i == 0 || dia(visiveis[i - 1].criado) != dia
-                    if (primeiro) SectionLabel(dia) else ThinDivider(Modifier.padding(horizontal = Space.screen))
-                    Linha(modelo, d, prontas, { abrirDoc(d.id) }, { comMenu = d.id })
-                }
             }
-            if (!zen) {
-                BottomActions {
-                    val varios = { onAbrir(Rota(Tela.CAMERA, varios = true)) }
-                    SecondaryButton("Vários itens", varios, Modifier.weight(1f), AppIcons.LayoutGrid)
-                    PrimaryButton("Digitalizar", { onAbrir(Rota(Tela.CAMERA)) }, Modifier.weight(1f), AppIcons.Scan)
-                }
+            itemsIndexed(visiveis, key = { _, d -> d.id }) { i, d ->
+                val dia = dayLabel(d.criado)
+                val primeiro = i == 0 || dayLabel(visiveis[i - 1].criado) != dia
+                if (primeiro) SectionLabel(dia) else ThinDivider(Modifier.padding(horizontal = Space.screen))
+                Linha(modelo, d, prontas, { abrirDoc(d.id) }, { comMenu = d.id })
             }
         }
+    }
+
+    when {
+        zen && !abertos -> ZenInicio(modelo, todos, prontas, onAbrir, digitalizar) { abertos = true }
+        zen -> ListPage("Documentos", { abertos = false }) { lista(Modifier.weight(1f)) }
+        else ->
+            MainScreen(
+                title = "Skan",
+                mode = ui.modo,
+                onSettings = { onAbrir(Rota(Tela.AJUSTES)) },
+                term = ui.termo,
+                onSearch = modelo::buscar,
+                primary = digitalizar,
+                secondary = HomeAction("Vários itens", AppIcons.LayoutGrid) { onAbrir(Rota(Tela.CAMERA, varios = true)) },
+                actions = { IconAction(AppIcons.Images, "Importar da galeria", { importando = true }) },
+                filters = { Filtros(todos, ui.filtro, modelo::filtrar) },
+            ) { lista(Modifier.weight(1f)) }
     }
     if (importando) JanelaImportar(modelo, null, onAbrir) { importando = false }
     comMenu?.let { id ->
@@ -145,13 +137,20 @@ fun ListaScreen(modelo: Modelo, onAbrir: (Rota) -> Unit) {
 
 /** Zen: o último documento à vista e um botão para digitalizar. */
 @Composable
-private fun ZenInicio(modelo: Modelo, docs: List<Doc>, prontas: Int, onAbrir: (Rota) -> Unit, onTodos: () -> Unit) {
+private fun ZenInicio(
+    modelo: Modelo,
+    docs: List<Doc>,
+    prontas: Int,
+    onAbrir: (Rota) -> Unit,
+    digitalizar: HomeAction,
+    onTodos: () -> Unit,
+) {
     val d = docs.firstOrNull()
     ZenHome(
         onSettings = { onAbrir(Rota(Tela.AJUSTES)) },
         link = if (docs.size > 1) "Ver os ${docs.size} documentos" else null,
         onLink = onTodos,
-        action = { PrimaryButton("Digitalizar", { onAbrir(Rota(Tela.CAMERA)) }, Modifier.fillMaxWidth(), AppIcons.Scan) },
+        action = digitalizar,
     ) {
         if (d == null) {
             ZenFocus("Aponte para uma folha", support = "O Skan acha as bordas e fotografa sozinho.")
@@ -174,7 +173,7 @@ private fun ZenInicio(modelo: Modelo, docs: List<Doc>, prontas: Int, onAbrir: (R
         ZenFocus(
             d.titulo,
             label = "Último documento",
-            support = "${paginas(d.paginas.size)}, ${dia(d.criado).lowercase()}",
+            support = "${paginas(d.paginas.size)}, ${dayLabel(d.criado).lowercase()}",
             onClick = abrir,
         )
     }
@@ -183,21 +182,16 @@ private fun ZenInicio(modelo: Modelo, docs: List<Doc>, prontas: Int, onAbrir: (R
 @Composable
 private fun Filtros(docs: List<Doc>, atual: Filtro, onMudar: (Filtro) -> Unit) {
     val pastas = remember(docs) { pastas(docs) }
-    val favoritos = docs.any { it.favorito }
     val existe =
         when (atual) {
-            Filtro.Todos -> true
-            Filtro.Favoritos -> favoritos
+            Filtro.Todos, Filtro.Favoritos -> true
             is Filtro.Pasta -> pastas.any { it.equals(atual.nome, ignoreCase = true) }
         }
     // A pasta pode ter ficado vazia enquanto estava escolhida.
     LaunchedEffect(existe) { if (!existe) onMudar(Filtro.Todos) }
-    if (pastas.isEmpty() && !favoritos) return
-    FilterRow {
-        AppFilterChip(atual == Filtro.Todos, "Todos", { onMudar(Filtro.Todos) })
-        if (favoritos) AppFilterChip(atual == Filtro.Favoritos, "Favoritos", { onMudar(Filtro.Favoritos) })
-        pastas.forEach { p -> AppFilterChip(atual == Filtro.Pasta(p), p, { onMudar(Filtro.Pasta(p)) }) }
-    }
+    AppFilterChip(atual == Filtro.Todos, "Todos", { onMudar(Filtro.Todos) })
+    AppFilterChip(atual == Filtro.Favoritos, "Favoritos", { onMudar(Filtro.Favoritos) })
+    pastas.forEach { p -> AppFilterChip(atual == Filtro.Pasta(p), p, { onMudar(Filtro.Pasta(p)) }) }
 }
 
 @Composable
@@ -263,13 +257,3 @@ internal fun JanelaImportar(modelo: Modelo, doc: String?, onAbrir: (Rota) -> Uni
 internal val IMAGENS = arrayOf("image/*")
 
 private fun hora(ms: Long) = SimpleDateFormat("HH:mm", Biblioteca.BRASIL).format(Date(ms))
-
-private fun dia(ms: Long): String {
-    val f = SimpleDateFormat("d 'de' MMMM 'de' yyyy", Biblioteca.BRASIL)
-    val agora = System.currentTimeMillis()
-    return when (val d = f.format(Date(ms))) {
-        f.format(Date(agora)) -> "Hoje"
-        f.format(Date(agora - Biblioteca.DIA)) -> "Ontem"
-        else -> d
-    }
-}

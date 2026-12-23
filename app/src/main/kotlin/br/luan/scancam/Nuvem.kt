@@ -6,6 +6,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.util.Base64
 import android.util.Log
+import androidx.compose.foundation.layout.size
 import androidx.core.content.edit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

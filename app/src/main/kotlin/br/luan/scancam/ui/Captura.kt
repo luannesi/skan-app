@@ -3,6 +3,9 @@ package br.luan.scancam.ui
 import android.content.Context
 import android.os.SystemClock
 import android.view.TextureView
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf

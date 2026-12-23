@@ -194,6 +194,8 @@ fun CameraScreen(modelo: Modelo, rota: Rota, onTrocar: (Rota) -> Unit, onVoltar:
         rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
             if (rota.varios) {
                 modelo.separarDaGaleria(uris) { onTrocar(Rota(Tela.REVISAO, rota.doc, fotos = mesas + it)) }
+            } else if (semReflexo) {
+                modelo.juntarDaGaleria(uris, doc) { onTrocar(Rota(Tela.DOCUMENTO, it)) }
             } else {
                 modelo.importar(uris, doc) { onTrocar(Rota(Tela.DOCUMENTO, it)) }
             }

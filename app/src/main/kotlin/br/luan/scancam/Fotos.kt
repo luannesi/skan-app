@@ -7,6 +7,9 @@ import android.graphics.Color
 import android.graphics.Matrix
 import android.graphics.Paint
 import android.media.ExifInterface
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import br.luan.scancam.visao.Deteccao
 import br.luan.scancam.visao.Filtros
 import br.luan.scancam.visao.Geometria

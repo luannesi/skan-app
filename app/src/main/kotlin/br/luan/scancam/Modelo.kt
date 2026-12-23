@@ -2,6 +2,7 @@ package br.luan.scancam
 
 import android.app.Application
 import android.net.Uri
+import androidx.compose.foundation.layout.size
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import br.luan.familia.AppMode

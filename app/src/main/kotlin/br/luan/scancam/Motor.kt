@@ -4,6 +4,8 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
 import android.util.Log
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import br.luan.scancam.visao.Filtros
 import br.luan.scancam.visao.Geometria
 import kotlinx.coroutines.CoroutineScope
