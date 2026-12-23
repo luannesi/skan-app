@@ -19,4 +19,6 @@ Se as fotos não combinarem, fica a primeira. O resultado vira o original da pá
 
 ## Consequências
 
-Três fotos costumam bastar; com duas, os reflexos podem se encontrar. Supõe papel plano: folha muito curva pode ficar com emenda visível. Os testes usam fotos simuladas, então falta medir com fotos reais.
+Medição em fotos simuladas, com 4 páginas e 5 fontes de letra: com 3, 5 ou 7 fotos, a parte estragada da folha caiu a 0%. Com duas, sobrou de 0,8% a 1,6%, onde os dois reflexos se cruzam. Por isso o app sugere pelo menos três.
+
+Supõe papel plano: folha muito curva pode ficar com emenda visível. Falta medir com fotos reais.
