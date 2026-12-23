@@ -142,7 +142,7 @@ class TelasTest {
         foto("8_camera")
 
         // Três fotos da mesma folha, cada uma com um reflexo em um lugar.
-        val limpa = Fotos.abrir(modelo.motor.novaFotoVarios().apply { writeBytes(recurso("folha.jpg")) })
+        val limpa = Fotos.abrir(modelo.motor.novaFotoVarios().apply { writeBytes(recurso("folha-teste.jpg")) })
         val fotos =
             listOf(.40f to .40f, .62f to .55f, .45f to .72f).map { (x, y) ->
                 val com = limpa.copy(Bitmap.Config.ARGB_8888, true)
