@@ -217,7 +217,7 @@ fun CameraScreen(modelo: Modelo, rota: Rota, onTrocar: (Rota) -> Unit, onVoltar:
                     juntar()
                     semReflexo = !semReflexo
                     captura.explicar(
-                        if (semReflexo) "Tire várias fotos da mesma folha, mudando um pouco o ângulo" else "Procurando a folha",
+                        if (semReflexo) "Tire 3 ou mais fotos da mesma folha, mudando um pouco o ângulo" else "Procurando a folha",
                     )
                 })
                 if (ui.modo.isFull) AppFilterChip(ui.automatico, "Automática", { modelo.automatico(!ui.automatico) })
