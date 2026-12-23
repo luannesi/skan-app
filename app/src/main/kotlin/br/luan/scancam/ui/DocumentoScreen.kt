@@ -134,7 +134,7 @@ fun DocumentoScreen(modelo: Modelo, doc: String, onAbrir: (Rota) -> Unit, onVolt
                 "Compartilhar",
                 { if (ui.modo.isUltra) compartilharPdf() else aberta = Aberta.COMPARTILHAR },
                 Modifier.weight(1f),
-                AppIcons.Share,
+                AppIcons.Share2,
             )
         }
     }
@@ -311,7 +311,7 @@ private fun Opcoes(
         ActionRow("Mover para a lixeira", {
             onFechar()
             onExcluir()
-        }, icon = AppIcons.Trash, inset = 0.dp, danger = true)
+        }, icon = AppIcons.Trash2, inset = 0.dp, danger = true)
     }
 }
 

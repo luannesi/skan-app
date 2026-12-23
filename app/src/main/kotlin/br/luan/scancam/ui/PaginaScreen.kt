@@ -86,7 +86,7 @@ fun PaginaScreen(modelo: Modelo, doc: String, pag: String, onAbrir: (Rota) -> Un
                     enabled = i < d.paginas.lastIndex,
                 )
             }
-            IconAction(AppIcons.Trash, "Excluir a página", {
+            IconAction(AppIcons.Trash2, "Excluir a página", {
                 onVoltar()
                 modelo.excluirPagina(doc, pag)
             })

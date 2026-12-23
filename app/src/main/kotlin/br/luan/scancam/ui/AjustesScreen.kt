@@ -51,7 +51,7 @@ fun AjustesScreen(modelo: Modelo, onAbrir: (Rota) -> Unit, onVoltar: () -> Unit)
             "Lixeira",
             { onAbrir(Rota(Tela.LIXEIRA)) },
             summary = if (n == 0) "Vazia" else documentos(n),
-            icon = AppIcons.Trash,
+            icon = AppIcons.Trash2,
         )
         SectionLabel("Privacidade")
         SettingsNote("Os documentos ficam só neste celular. Nada sai daqui sem você compartilhar ou ligar a cópia no Google Drive.")
@@ -76,8 +76,8 @@ fun LixeiraScreen(modelo: Modelo, onVoltar: () -> Unit) {
         LazyColumn(Modifier.weight(1f)) {
             items(lixo, key = { it.id }) { d ->
                 AppRow(d.titulo, summary = prazo(d)) {
-                    IconAction(AppIcons.Undo, "Restaurar", { modelo.biblioteca.lixeira(d.id, false) })
-                    IconAction(AppIcons.Trash, "Apagar para sempre", { apagar = listOf(d.id) })
+                    IconAction(AppIcons.Undo2, "Restaurar", { modelo.biblioteca.lixeira(d.id, false) })
+                    IconAction(AppIcons.Trash2, "Apagar para sempre", { apagar = listOf(d.id) })
                 }
             }
         }

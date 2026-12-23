@@ -129,7 +129,7 @@ fun ListaScreen(modelo: Modelo, onAbrir: (Rota) -> Unit) {
                 ActionRow("Mover para a lixeira", {
                     comMenu = null
                     modelo.excluir(id)
-                }, icon = AppIcons.Trash, inset = 0.dp, danger = true)
+                }, icon = AppIcons.Trash2, inset = 0.dp, danger = true)
             }
         }
     }

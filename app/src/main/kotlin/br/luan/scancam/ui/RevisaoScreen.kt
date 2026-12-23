@@ -128,7 +128,7 @@ fun RevisaoScreen(modelo: Modelo, rota: Rota, onTrocar: (Rota) -> Unit, onVoltar
         AppTopBar(if (fotos.size > 1) "Foto ${minOf(atual + 1, fotos.size)} de ${fotos.size}" else "Revisar", onBack = sair) {
             if (foto != null && !separando) {
                 if (area.ativo >= 0) {
-                    IconAction(AppIcons.Trash, "Remover o item ${area.ativo + 1}", {
+                    IconAction(AppIcons.Trash2, "Remover o item ${area.ativo + 1}", {
                         val i = area.ativo
                         area.ativo = -1
                         area.itens.removeAt(i)
