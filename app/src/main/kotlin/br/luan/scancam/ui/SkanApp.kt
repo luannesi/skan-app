@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -23,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -112,7 +114,10 @@ fun SkanApp(modelo: Modelo) {
         guardado.SaveableStateProvider(pilha.chave) {
             when (rota.tela) {
                 Tela.LISTA -> ListaScreen(modelo, pilha::abrir)
-                Tela.CAMERA -> FamiliaTheme(dark = true) { CameraScreen(modelo, rota, trocar, voltar) }
+                Tela.CAMERA ->
+                    FamiliaTheme(dark = true) {
+                        Surface(color = Color.Black, contentColor = Familia.tokens.text) { CameraScreen(modelo, rota, trocar, voltar) }
+                    }
                 Tela.REVISAO -> RevisaoScreen(modelo, rota, trocar, voltar)
                 Tela.DOCUMENTO -> DocumentoScreen(modelo, rota.doc.orEmpty(), pilha::abrir, voltar)
                 Tela.PAGINA -> PaginaScreen(modelo, rota.doc.orEmpty(), rota.pag.orEmpty(), pilha::abrir, voltar)

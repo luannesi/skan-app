@@ -133,7 +133,7 @@ fun DocumentoScreen(modelo: Modelo, doc: String, onAbrir: (Rota) -> Unit, onVolt
             PrimaryButton(
                 "Compartilhar",
                 { if (ui.modo.isUltra) compartilharPdf() else aberta = Aberta.COMPARTILHAR },
-                Modifier.weight(1f),
+                Modifier.weight(1.2f),
                 AppIcons.Share2,
             )
         }

@@ -73,6 +73,7 @@ class TelasTest {
         val itens = Fotos.detectarVarios(Fotos.abrir(mesa, 1600))
         assertEquals(4, itens.size)
         runBlocking { modelo.motor.separar(mesa, itens, null, juntos = false) }
+        assertEquals(listOf("(1)", "(2)", "(3)", "(4)"), b.lista().take(4).map { it.titulo.takeLast(3) })
         assertEquals(5, b.lista().size)
         esperar("itens prontos") { b.lista().all { prontas(it.id) } }
 

@@ -128,10 +128,10 @@ class Biblioteca private constructor(private val raiz: File) {
     private fun mudarPagina(doc: String, pag: String, muda: (Pagina) -> Pagina) =
         mudar(doc) { d -> d.copy(paginas = d.paginas.map { if (it.id == pag) muda(it) else it }) }
 
-    /** [numero] distingue documentos criados na mesma leva e mantém a ordem deles na lista. */
+    /** [numero] distingue documentos do mesmo [momento] e mantém a ordem deles na lista. */
     @Synchronized
-    fun criar(tipo: String = "Documento", numero: Int = 0, foto: Boolean = false): String {
-        val quando = System.currentTimeMillis() - numero
+    fun criar(tipo: String = "Documento", numero: Int = 0, foto: Boolean = false, momento: Long = System.currentTimeMillis()): String {
+        val quando = momento - numero
         val data = SimpleDateFormat("dd/MM/yyyy HH:mm", BRASIL).format(Date(quando))
         val d = Doc(titulo = "$tipo $data" + if (numero > 0) " ($numero)" else "", criado = quando, foto = foto)
         estado.value += d.id to d

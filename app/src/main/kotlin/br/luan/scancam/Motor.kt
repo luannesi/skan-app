@@ -156,6 +156,7 @@ class Motor private constructor(private val contexto: Context) {
         naFila {
             val b = Fotos.abrir(foto, Fotos.LADO_VARIOS)
             var unico = doc
+            val momento = System.currentTimeMillis()
             try {
                 itens.forEachIndexed { i, q ->
                     val (recorte, cantos) = recortar(b, q) ?: return@forEachIndexed
@@ -165,6 +166,7 @@ class Motor private constructor(private val contexto: Context) {
                             tipo = if (juntos || !ehFoto) "Documento" else "Foto",
                             numero = if (juntos) 0 else i + 1,
                             foto = !juntos && ehFoto,
+                            momento = momento,
                         )
                     if (juntos) unico = alvo
                     val p = Pagina(cantos = cantos, filtro = if (ehFoto) Filtros.ORIGINAL else Filtros.COR)
