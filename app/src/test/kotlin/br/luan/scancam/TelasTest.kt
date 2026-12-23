@@ -87,7 +87,7 @@ class TelasTest {
         foto("4_ajustes")
         compose.onNodeWithText(AppMode.ULTRA.label).performClick()
         voltar()
-        esperar("lista") { textos("Contrato de aluguel") == 1 }
+        esperar("início do Zen") { textos("Último documento") == 1 }
         assertEquals("sem busca no Zen", 0, textos("Buscar"))
         assertEquals(0, textos("Vários itens"))
         foto("1_zen")
