@@ -1,0 +1,53 @@
+package br.luan.scancam
+
+import android.os.Bundle
+import android.view.KeyEvent
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import br.luan.familia.Familia
+import br.luan.familia.FamiliaTheme
+import br.luan.familia.isDark
+import br.luan.scancam.ui.SkanApp
+
+class Main : ComponentActivity() {
+    private val modelo: Modelo by viewModels()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        // Voltando de um encerramento pelo sistema, as fotos em revisão ainda são necessárias.
+        if (savedInstanceState == null) modelo.limpar()
+        setContent {
+            val ui by modelo.ui.collectAsStateWithLifecycle()
+            FamiliaTheme(dark = ui.tema.isDark()) {
+                Surface(Modifier.fillMaxSize(), color = Familia.tokens.bg) { SkanApp(modelo) }
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        modelo.aoAbrir()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        modelo.aoSair()
+    }
+
+    /** Na câmera, os botões de volume fotografam. */
+    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        val disparar = modelo.disparador
+        val volume = keyCode == KeyEvent.KEYCODE_VOLUME_DOWN || keyCode == KeyEvent.KEYCODE_VOLUME_UP
+        if (!volume || disparar == null) return super.onKeyDown(keyCode, event)
+        if (event.repeatCount == 0) disparar()
+        return true
+    }
+}

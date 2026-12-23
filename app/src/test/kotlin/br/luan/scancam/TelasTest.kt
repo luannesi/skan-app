@@ -1,0 +1,150 @@
+package br.luan.scancam
+
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.printToString
+import br.luan.familia.AppMode
+import br.luan.familia.ThemeMode
+import br.luan.scancam.visao.Filtros
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+
+/** Abre o app de verdade, prepara fotos de teste nos três modos e salva imagens das telas para revisão. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], qualifiers = "w393dp-h851dp-xhdpi")
+class TelasTest {
+    @get:Rule val compose = createAndroidComposeRule<Main>()
+
+    private val modelo get() = androidx.lifecycle.ViewModelProvider(compose.activity)[Modelo::class.java]
+
+    private fun esperar(o: String, condicao: () -> Boolean) =
+        try {
+            compose.waitUntil(60_000, condicao)
+        } catch (e: Throwable) {
+            throw AssertionError("Não apareceu: $o\n" + compose.onAllNodes(isRoot()).printToString(maxDepth = 40), e)
+        }
+
+    private fun textos(t: String) = compose.onAllNodesWithText(t).fetchSemanticsNodes().size
+
+    private fun icones(t: String) = compose.onAllNodesWithContentDescription(t).fetchSemanticsNodes().size
+
+    private fun recurso(nome: String) = checkNotNull(javaClass.getResourceAsStream("/$nome")).readBytes()
+
+    private fun voltar() = compose.onNodeWithContentDescription("Voltar").performClick()
+
+    // Um teste só: a biblioteca é única no processo.
+    @Test fun doisDocumentosNosTresModos() {
+        esperar("lista vazia") { textos("Nenhum documento ainda") == 1 }
+        val b = modelo.biblioteca
+
+        // Uma folha, do JPEG da câmera à página pronta.
+        val doc = b.criar()
+        repeat(3) { modelo.motor.guardar(doc, recurso("folha.jpg")) }
+        b.renomear(doc, "Contrato de aluguel")
+
+        fun prontas(id: String) = b.doc(id)!!.paginas.all { b.pronta(id, it).exists() }
+        esperar("páginas prontas") { prontas(doc) }
+        val p = b.doc(doc)!!.paginas.first()
+        assertTrue("achou os cantos, em vez de usar a foto inteira", p.cantos!![0] > .01f)
+        val (w, h) = Fotos.medida(b.pronta(doc, p))
+        assertEquals("proporção de A4", 1.414, h / w.toDouble(), .02)
+
+        // Uma mesa com quatro itens, cada um em seu documento.
+        val mesa = modelo.motor.novaFotoVarios().apply { writeBytes(recurso("mesa.jpg")) }
+        val itens = Fotos.detectarVarios(Fotos.abrir(mesa, 1600))
+        assertEquals(4, itens.size)
+        runBlocking { modelo.motor.separar(mesa, itens, null, juntos = false) }
+        assertEquals(5, b.lista().size)
+        esperar("itens prontos") { b.lista().all { prontas(it.id) } }
+
+        esperar("lista") { textos("Contrato de aluguel") == 1 }
+        assertEquals(1, textos("Vários itens"))
+        foto("2_minimalista")
+
+        compose.onNodeWithContentDescription("Ajustes").performClick()
+        esperar("ajustes") { textos("Modo de uso") == 1 }
+        foto("4_ajustes")
+        compose.onNodeWithText(AppMode.ULTRA.label).performClick()
+        voltar()
+        esperar("lista") { textos("Contrato de aluguel") == 1 }
+        assertEquals("sem busca no Ultra", 0, textos("Buscar"))
+        assertEquals(0, textos("Vários itens"))
+        foto("1_ultra")
+
+        compose.runOnUiThread {
+            modelo.modo(AppMode.FULL)
+            modelo.tema(ThemeMode.DARK)
+            b.organizar(doc, "Casa", "aluguel")
+            b.favoritar(doc, true)
+        }
+        esperar("filtros") { textos("Favoritos") == 1 }
+        foto("3_avancado_escuro")
+        compose.runOnUiThread { modelo.tema(ThemeMode.LIGHT) }
+
+        compose.onNodeWithText("Contrato de aluguel").performClick()
+        esperar("documento") { icones("Página 3") == 1 }
+        foto("5_documento")
+        compose.onNodeWithText("Compartilhar").performClick()
+        esperar("opções de saída") { textos("Imprimir") == 1 }
+        compose.onNodeWithText("Fechar").performClick()
+
+        compose.onNodeWithContentDescription("Página 1").performClick()
+        esperar("página") { textos("Página 1 de 3") == 1 && icones("Página 1") == 1 }
+        compose.onNodeWithText("Preto e branco").performClick()
+        esperar("filtro aplicado") {
+            b
+                .doc(doc)!!
+                .paginas
+                .first()
+                .let { it.filtro == Filtros.PB && it.versao == 2 } && prontas(doc)
+        }
+        esperar("fim do preparo") { textos("Preparando") == 0 }
+        foto("6_pagina")
+        compose.onNodeWithText("Recortar").performClick()
+        esperar("recorte") { icones("Detectar as bordas") == 1 }
+        foto("7_recorte")
+        voltar()
+
+        val pdf = runBlocking { modelo.exportar(doc, pdf = true) }!!.single()
+        assertEquals("Contrato de aluguel.pdf", pdf.name)
+        assertTrue(pdf.length() > 100_000)
+
+        compose.onNodeWithContentDescription("Excluir a página").performClick()
+        esperar("desfazer") { textos("Desfazer") == 1 && b.doc(doc)!!.paginas.size == 2 }
+        compose.onNodeWithText("Desfazer").performClick()
+        esperar("página de volta") { b.doc(doc)!!.paginas.size == 3 }
+        voltar()
+        esperar("lista") { textos("Digitalizar") == 1 }
+        compose.onNodeWithText("Digitalizar").performClick()
+        esperar("câmera sem permissão") { textos("Permitir câmera") == 1 }
+        foto("8_camera")
+    }
+
+    private fun foto(nome: String) {
+        compose.waitForIdle()
+        val tela = compose.activity.window.decorView
+        val bitmap = Bitmap.createBitmap(tela.width, tela.height, Bitmap.Config.ARGB_8888)
+        compose.runOnUiThread { tela.draw(Canvas(bitmap)) }
+        val pasta = File("build/screenshots").apply { mkdirs() }
+        File(pasta, "$nome.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+}

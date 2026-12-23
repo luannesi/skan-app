@@ -2,6 +2,19 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [0.3.0] - 2026-12-23
+
+### Adicionado
+- Três modos de uso: **Ultra minimalista**, **Minimalista** e **Avançado**.
+- Em "Vários itens", dá para fotografar várias mesas seguidas e revisar todas no fim.
+- Tema claro ou escuro escolhido no app, além do tema do sistema.
+
+### Alterado
+- Reescrito em Kotlin e Jetpack Compose. Documentos, ajustes e cópia no Drive continuam os mesmos.
+- Mesma base dos outros apps da família: tema, componentes, ícones Lucide em linha e tela **Ajustes** ([ADRs](docs/adr/familia/README.md)).
+- Ícone novo do app.
+- Quem já usava o app começa no modo Avançado, com tudo o que tinha.
+
 ## [0.2.1] - 2026-12-22
 
 ### Alterado

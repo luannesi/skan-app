@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Gerado por familia/ferramentas/gerar_icone_do_app.py. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:translateX="36" android:translateY="36" android:scaleX="1.5" android:scaleY="1.5">
+        <path android:pathData="M3 7V5a2 2 0 0 1 2-2h2" android:strokeColor="#D9D9D6" android:strokeWidth="1.9"
+            android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M17 3h2a2 2 0 0 1 2 2v2" android:strokeColor="#D9D9D6" android:strokeWidth="1.9"
+            android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M21 17v2a2 2 0 0 1-2 2h-2" android:strokeColor="#D9D9D6" android:strokeWidth="1.9"
+            android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M7 21H5a2 2 0 0 1-2-2v-2" android:strokeColor="#D9D9D6" android:strokeWidth="1.9"
+            android:strokeLineCap="round" android:strokeLineJoin="round" />
+    </group>
+</vector>

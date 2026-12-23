@@ -1,11 +1,21 @@
-# Chave de assinatura e senha: NUNCA versionar
+# Compilação
+.gradle/
+.kotlin/
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Ambiente local
+local.properties
+.idea/
+*.iml
+.DS_Store
+
+# Chaves e pacotes: nunca versionar
 *.jks
 *.keystore
+!familia/chave-de-teste/teste.jks
 segredo.txt
-# Artefatos de compilação
-obj/
-out/
-gen/
-entrega/
-*.idsig
 *.apk
+*.aab

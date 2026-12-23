@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Só o que o sistema desenha antes do Compose. As outras cores ficam em familia/Tokens.kt. -->
+<resources>
+    <color name="bg">#FAFAF9</color>
+    <color name="icon_bg">#0B0B0B</color>
+</resources>
