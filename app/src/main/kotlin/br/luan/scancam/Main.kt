@@ -1,5 +1,6 @@
 package br.luan.scancam
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.KeyEvent
 import androidx.activity.ComponentActivity
@@ -23,13 +24,25 @@ class Main : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         // Voltando de um encerramento pelo sistema, as fotos em revisão ainda são necessárias.
-        if (savedInstanceState == null) modelo.limpar()
+        if (savedInstanceState == null) {
+            modelo.limpar()
+            lerPedido(intent)
+        }
         setContent {
             val ui by modelo.ui.collectAsStateWithLifecycle()
             FamiliaTheme(dark = ui.tema.isDark()) {
                 Surface(Modifier.fillMaxSize(), color = Familia.tokens.bg) { SkanApp(modelo) }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        lerPedido(intent)
+    }
+
+    private fun lerPedido(pedido: Intent?) {
+        if (pedido?.action == DIGITALIZAR) modelo.pedirCamera(true)
     }
 
     override fun onResume() {
@@ -49,5 +62,10 @@ class Main : ComponentActivity() {
         if (!volume || disparar == null) return super.onKeyDown(keyCode, event)
         if (event.repeatCount == 0) disparar()
         return true
+    }
+
+    companion object {
+        /** Pedido do widget: abrir direto na câmera. */
+        const val DIGITALIZAR = "br.luan.scancam.DIGITALIZAR"
     }
 }

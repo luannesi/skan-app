@@ -4,7 +4,7 @@ Atualizado em 23/12/2026. Todo pull request atualiza este arquivo.
 
 | | |
 |---|---|
-| Versão no código | 0.4.0 |
+| Versão no código | 0.5.0 |
 | Situação | Em teste. Compila e passa nos testes automáticos; a câmera ainda não foi conferida em um celular |
 
 ## Pendências

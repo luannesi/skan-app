@@ -17,11 +17,15 @@ O original é sempre mantido: recorte, giro e filtro podem ser refeitos sem perd
 
 Instalação nova começa no **Minimal**. A troca fica em Ajustes e não apaga nada.
 
-| Modo | O que aparece |
-|---|---|
-| Zen | O último documento e o botão Digitalizar. Dá para ajustar o corte e compartilhar o PDF |
-| Minimal | Lista e busca, vários itens, fotos sem reflexo, importar da galeria, filtros de imagem, JPG e reordenação |
-| Pro | Tudo: pastas, etiquetas, favoritos, câmera manual, salvar no celular, imprimir e cópia no Google Drive |
+| | Zen | Minimal | Pro |
+|---|---|---|---|
+| Tela inicial | O último documento | Busca e documentos por dia | Mais favoritos e pastas |
+| Botões | Digitalizar | Vários itens e Digitalizar | Vários itens e Digitalizar |
+| No topo | Ajustes | Ajustes | Importar da galeria e Ajustes |
+| Câmera | Uma folha por vez | Sem reflexo e galeria | Mais disparo manual |
+| Documento | Recorte e PDF | Filtros de imagem, JPG e ordem das páginas | Etiquetas, impressão, salvar no celular e cópia no Google Drive |
+
+O widget **Digitalizar** funciona em todos os modos.
 
 ## Vários itens: como funciona
 

@@ -107,6 +107,15 @@ class Modelo(app: Application) : AndroidViewModel(app) {
         estado.update { it.copy(juntos = sim) }
     }
 
+    private val camera = MutableStateFlow(false)
+
+    /** Verdadeiro quando o widget pediu a câmera e ela ainda não abriu. */
+    val cameraPedida: StateFlow<Boolean> = camera.asStateFlow()
+
+    fun pedirCamera(sim: Boolean) {
+        camera.value = sim
+    }
+
     fun buscar(termo: String) = estado.update { it.copy(termo = termo) }
 
     fun filtrar(filtro: Filtro) = estado.update { it.copy(filtro = filtro) }

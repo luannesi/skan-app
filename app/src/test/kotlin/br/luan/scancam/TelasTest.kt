@@ -156,6 +156,11 @@ class TelasTest {
         val alvo = b.criar()
         compose.runOnUiThread { modelo.juntar(fotos.map { it.path }, alvo) }
         esperar("página juntada") { textos("3 fotos juntadas em uma página") == 1 && prontas(alvo) }
+        compose.onNodeWithContentDescription("Fechar a câmera").performClick()
+        esperar("lista") { textos("Digitalizar") == 1 && icones("Fechar a câmera") == 0 }
+        // O widget abre direto na câmera, mesmo com o app já aberto em outra tela.
+        compose.runOnUiThread { modelo.pedirCamera(true) }
+        esperar("câmera pelo widget") { icones("Fechar a câmera") == 1 && !modelo.cameraPedida.value }
         val pagina = b.pronta(alvo, b.doc(alvo)!!.paginas.single())
         File("build/screenshots/9_sem_reflexo.png").outputStream().use {
             Fotos.reduzir(Fotos.abrir(pagina), 850).compress(Bitmap.CompressFormat.PNG, 100, it)

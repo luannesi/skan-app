@@ -15,6 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -110,6 +111,13 @@ fun SkanApp(modelo: Modelo) {
         pilha.trocar(r)
     }
     BackHandler(pilha.podeVoltar) { voltar() }
+    val cameraPedida by modelo.cameraPedida.collectAsStateWithLifecycle()
+    LaunchedEffect(cameraPedida) {
+        if (!cameraPedida) return@LaunchedEffect
+        modelo.pedirCamera(false)
+        // Na câmera ou na revisão, a pessoa já está digitalizando: não perde o que fotografou.
+        if (pilha.atual.tela != Tela.CAMERA && pilha.atual.tela != Tela.REVISAO) pilha.abrir(Rota(Tela.CAMERA))
+    }
     Box(Modifier.fillMaxSize()) {
         guardado.SaveableStateProvider(pilha.chave) {
             when (rota.tela) {

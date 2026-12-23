@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- camera do Lucide. Gerado por familia/ferramentas/gerar-icone-widget.py. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100dp"
+    android:height="100dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <path
+        android:fillColor="#0B0B0B"
+        android:pathData="M22 0h56a22 22 0 0 1 22 22v56a22 22 0 0 1-22 22h-56a22 22 0 0 1-22-22v-56a22 22 0 0 1 22-22Z" />
+    <group android:scaleX="2.083" android:scaleY="2.083" android:translateX="25" android:translateY="25">
+        <path
+            android:pathData="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"
+            android:strokeColor="#D9D9D6"
+            android:strokeWidth="1.9"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M9 13a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z"
+            android:strokeColor="#D9D9D6"
+            android:strokeWidth="1.9"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
+</vector>

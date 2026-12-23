@@ -2,6 +2,17 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [0.5.0] - 2026-12-23
+
+### Adicionado
+- Widget **Digitalizar**: um toque abre direto a câmera.
+- Com **Sem reflexo** ligado, escolher imagens da galeria pela câmera também junta as fotos.
+
+### Alterado
+- A tela inicial tem o mesmo desenho em todos os apps da família: busca no topo, lista no meio e dois botões no fim ([ADR 0004](docs/adr/familia/0004-tres-modos-de-uso.md)).
+- Importar da galeria pela tela inicial fica no Pro. No Minimal, o botão continua na câmera.
+- Pro: o filtro Favoritos aparece sempre.
+
 ## [0.4.0] - 2026-12-23
 
 ### Adicionado
