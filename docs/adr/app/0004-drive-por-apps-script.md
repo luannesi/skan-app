@@ -12,4 +12,4 @@ O app envia para um Apps Script que roda na conta do próprio usuário, protegid
 
 ## Consequências
 
-Não há servidor nem credencial nossa. A configuração tem cinco passos, por isso fica no modo Avançado. Os termos da API do Drive restringem backup de apps: confirmar com o Google antes de publicar.
+Não há servidor nem credencial nossa. A configuração tem cinco passos, por isso fica no modo Pro. Os termos da API do Drive restringem backup de apps: confirmar com o Google antes de publicar.

@@ -2,7 +2,6 @@ package br.luan.scancam
 
 import android.app.Application
 import android.net.Uri
-import androidx.compose.foundation.layout.size
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import br.luan.familia.AppMode
@@ -173,6 +172,33 @@ class Modelo(app: Application) : AndroidViewModel(app) {
             val falhas = motor.importar(uris, alvo)
             if (falhas > 0) avisar(if (falhas == 1) "Não consegui abrir uma das imagens." else "Não consegui abrir $falhas imagens.")
             if (doc == null && falhas == uris.size) biblioteca.apagar(alvo) else aoAcabar(alvo)
+        }
+    }
+
+    /** Junta [fotos] da mesma folha em uma página sem reflexo de [doc]. */
+    fun juntar(fotos: List<String>, doc: String) {
+        val total = fotos.size
+        motor.juntar(fotos.map(::File), doc) { usadas ->
+            if (total == 1) return@juntar
+            avisar(
+                when {
+                    usadas == 0 -> "As fotos não combinam. Fiquei com a primeira."
+                    usadas < total -> "Página pronta com $usadas das $total fotos"
+                    else -> "$total fotos juntadas em uma página"
+                },
+            )
+        }
+    }
+
+    /** O mesmo com fotos da galeria. Uma foto só entra como página comum. */
+    fun juntarDaGaleria(uris: List<Uri>, doc: String?, aoAcabar: (String) -> Unit) {
+        if (uris.size < 2) return importar(uris, doc, aoAcabar)
+        viewModelScope.launch {
+            val fotos = motor.copiarVarios(uris)
+            if (fotos.isEmpty()) return@launch avisar("Não consegui abrir as imagens.")
+            val alvo = doc ?: biblioteca.criar()
+            juntar(fotos, alvo)
+            aoAcabar(alvo)
         }
     }
 

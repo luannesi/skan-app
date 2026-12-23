@@ -22,8 +22,6 @@ import android.util.Log
 import android.util.Size
 import android.view.Surface
 import android.view.TextureView
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.width
 import kotlin.math.abs
 
 /**

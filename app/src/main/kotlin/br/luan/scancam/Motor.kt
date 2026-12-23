@@ -4,11 +4,10 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
 import android.util.Log
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.width
 import br.luan.scancam.visao.Filtros
 import br.luan.scancam.visao.Geometria
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -108,6 +107,48 @@ class Motor private constructor(private val contexto: Context) {
         biblioteca.bruta(doc, p.id).writeBytes(jpeg)
         biblioteca.incluir(doc, p)
         pedir(doc, p.id)
+    }
+
+    /**
+     * Junta várias fotos da mesma folha em uma página sem reflexo. A página já entra no documento com a primeira foto: se
+     * as outras não combinarem, é ela que fica. [aoAcabar] recebe quantas fotos foram usadas, ou zero.
+     */
+    fun juntar(fotos: List<File>, doc: String, aoAcabar: (Int) -> Unit) {
+        val p = Pagina()
+        biblioteca.pasta(doc).mkdirs()
+        fotos.first().copyTo(biblioteca.bruta(doc, p.id), overwrite = true)
+        escopo.launch {
+            val usadas =
+                try {
+                    juntarNaPagina(fotos, doc, p.id)
+                } catch (e: IOException) {
+                    naoJuntou(e)
+                } catch (e: OutOfMemoryError) {
+                    naoJuntou(e)
+                } catch (e: RuntimeException) {
+                    naoJuntou(e)
+                }
+            fotos.forEach { it.delete() }
+            withContext(Dispatchers.Main) { aoAcabar(usadas) }
+        }
+        // Depois do trabalho acima na fila: o preparo já encontra a foto juntada.
+        biblioteca.incluir(doc, p)
+        pedir(doc, p.id)
+    }
+
+    private fun naoJuntou(e: Throwable): Int {
+        Log.e("Skan", "juntar", e)
+        return 0
+    }
+
+    private fun juntarNaPagina(fotos: List<File>, doc: String, pag: String): Int {
+        val r = Fotos.juntar(fotos) ?: return 0
+        val filtro = if (ehFotografia(r.imagem, r.cantos)) Filtros.ORIGINAL else Filtros.COR
+        Fotos.gravar(r.imagem, biblioteca.original(doc, pag), 95)
+        r.imagem.recycle()
+        biblioteca.juntada(doc, pag, r.cantos, filtro)
+        biblioteca.bruta(doc, pag).delete()
+        return r.usadas
     }
 
     /** Copia as imagens da galeria para o documento, na ordem escolhida. Devolve quantas falharam. */

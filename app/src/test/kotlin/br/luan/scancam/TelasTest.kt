@@ -2,6 +2,7 @@ package br.luan.scancam
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Paint
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -79,7 +80,7 @@ class TelasTest {
 
         esperar("lista") { textos("Contrato de aluguel") == 1 }
         assertEquals(1, textos("Vários itens"))
-        foto("2_minimalista")
+        foto("2_minimal")
 
         compose.onNodeWithContentDescription("Ajustes").performClick()
         esperar("ajustes") { textos("Modo de uso") == 1 }
@@ -87,9 +88,9 @@ class TelasTest {
         compose.onNodeWithText(AppMode.ULTRA.label).performClick()
         voltar()
         esperar("lista") { textos("Contrato de aluguel") == 1 }
-        assertEquals("sem busca no Ultra", 0, textos("Buscar"))
+        assertEquals("sem busca no Zen", 0, textos("Buscar"))
         assertEquals(0, textos("Vários itens"))
-        foto("1_ultra")
+        foto("1_zen")
 
         compose.runOnUiThread {
             modelo.modo(AppMode.FULL)
@@ -98,7 +99,7 @@ class TelasTest {
             b.favoritar(doc, true)
         }
         esperar("filtros") { textos("Favoritos") == 1 }
-        foto("3_avancado_escuro")
+        foto("3_pro_escuro")
         compose.runOnUiThread { modelo.tema(ThemeMode.LIGHT) }
 
         compose.onNodeWithText("Contrato de aluguel").performClick()
@@ -137,7 +138,28 @@ class TelasTest {
         esperar("lista") { textos("Digitalizar") == 1 }
         compose.onNodeWithText("Digitalizar").performClick()
         esperar("câmera sem permissão") { textos("Permitir câmera") == 1 }
+        assertEquals("fotos sem reflexo", 1, textos("Sem reflexo"))
         foto("8_camera")
+
+        // Três fotos da mesma folha, cada uma com um reflexo em um lugar.
+        val limpa = Fotos.abrir(modelo.motor.novaFotoVarios().apply { writeBytes(recurso("folha.jpg")) })
+        val fotos =
+            listOf(.40f to .40f, .62f to .55f, .45f to .72f).map { (x, y) ->
+                val com = limpa.copy(Bitmap.Config.ARGB_8888, true)
+                val brilho = Paint().apply { color = 0xFFFFFFFF.toInt() }
+                Canvas(com).drawCircle(x * com.width, y * com.height, com.width * .09f, brilho)
+                modelo.motor.novaFotoVarios().also { Fotos.gravar(com, it, 95) }
+            }
+        val junta = checkNotNull(Fotos.juntar(fotos))
+        assertEquals(3, junta.usadas)
+        assertTrue("tirou o reflexo: ${junta.corrigido}", junta.corrigido > .01f)
+        val alvo = b.criar()
+        compose.runOnUiThread { modelo.juntar(fotos.map { it.path }, alvo) }
+        esperar("página juntada") { textos("3 fotos juntadas em uma página") == 1 && prontas(alvo) }
+        val pagina = b.pronta(alvo, b.doc(alvo)!!.paginas.single())
+        File("build/screenshots/9_sem_reflexo.png").outputStream().use {
+            Fotos.reduzir(Fotos.abrir(pagina), 850).compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
     }
 
     private fun foto(nome: String) {

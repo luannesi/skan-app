@@ -2,19 +2,10 @@ package br.luan.scancam.ui
 
 import android.graphics.Bitmap
 import android.util.LruCache
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.key
 import androidx.compose.runtime.produceState
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import br.luan.familia.Space
 import br.luan.scancam.Doc
 import br.luan.scancam.Fotos
 import kotlinx.coroutines.Dispatchers
@@ -39,17 +30,6 @@ internal fun imagem(f: File, lado: Int, tentativa: Int): State<Bitmap?> {
                 withContext(Dispatchers.IO) { if (f.exists()) Fotos.ler(f, lado) else null }?.also { miniaturas.put(chave, it) } ?: value
         }
     }
-}
-
-/** Botões fixos no fim da tela, na zona do polegar. */
-@Composable
-internal fun Rodape(modifier: Modifier = Modifier, conteudo: @Composable RowScope.() -> Unit) {
-    Row(
-        modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = Space.screen, vertical = Space.l),
-        horizontalArrangement = Arrangement.spacedBy(Space.l),
-        verticalAlignment = Alignment.CenterVertically,
-        content = conteudo,
-    )
 }
 
 internal fun paginas(n: Int) = if (n == 1) "1 página" else "$n páginas"

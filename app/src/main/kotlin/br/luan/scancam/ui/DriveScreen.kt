@@ -36,6 +36,7 @@ import br.luan.familia.ActionRow
 import br.luan.familia.AppDialog
 import br.luan.familia.AppIcons
 import br.luan.familia.AppTopBar
+import br.luan.familia.BottomActions
 import br.luan.familia.InlineNotice
 import br.luan.familia.NoticeKind
 import br.luan.familia.PrimaryButton
@@ -125,7 +126,7 @@ fun DriveScreen(modelo: Modelo, onVoltar: () -> Unit) {
                 ActionRow("Desconectar", { desconectando = true }, icon = AppIcons.X, danger = true)
             }
         }
-        Rodape {
+        BottomActions {
             val (texto, acao) =
                 when {
                     etapa.url.isEmpty() -> "Conectar" to conectar

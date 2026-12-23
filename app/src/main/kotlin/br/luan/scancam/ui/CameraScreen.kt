@@ -67,6 +67,7 @@ import br.luan.familia.AppFilterChip
 import br.luan.familia.AppIcons
 import br.luan.familia.AppTopBar
 import br.luan.familia.Familia
+import br.luan.familia.FilterRow
 import br.luan.familia.IconAction
 import br.luan.familia.PrimaryButton
 import br.luan.familia.QuietButton
@@ -86,6 +87,10 @@ fun CameraScreen(modelo: Modelo, rota: Rota, onTrocar: (Rota) -> Unit, onVoltar:
     var doc by rememberSaveable { mutableStateOf(rota.doc) }
     var salvas by rememberSaveable { mutableStateOf(0) }
     var mesas by rememberSaveable { mutableStateOf(emptyList<String>()) }
+
+    // "Sem reflexo": as fotos se acumulam até a pessoa juntar, e viram uma página só.
+    var semReflexo by rememberSaveable { mutableStateOf(false) }
+    var mesma by rememberSaveable { mutableStateOf(emptyList<String>()) }
     var permitida by remember { mutableStateOf(temPermissao(contexto)) }
     val escopo = rememberCoroutineScope()
     val clarao = remember { Animatable(0f) }
@@ -93,13 +98,23 @@ fun CameraScreen(modelo: Modelo, rota: Rota, onTrocar: (Rota) -> Unit, onVoltar:
 
     val captura =
         remember {
-            Captura(contexto, rota.varios) { jpeg ->
+            Captura(
+                contexto,
+                rota.varios,
+                depois = {
+                    if (mesma.isEmpty()) "Vire para a próxima página ou conclua" else "Incline o celular para outra foto ou toque em Juntar"
+                },
+            ) { jpeg ->
                 val ok =
                     runCatching {
                         if (rota.varios) {
                             val f = modelo.motor.novaFotoVarios()
                             f.writeBytes(jpeg)
                             mesas = mesas + f.path
+                        } else if (semReflexo) {
+                            val f = modelo.motor.novaFotoVarios()
+                            f.writeBytes(jpeg)
+                            mesma = mesma + f.path
                         } else {
                             val alvo = doc ?: modelo.biblioteca.criar().also { doc = it }
                             modelo.motor.guardar(alvo, jpeg)
@@ -115,15 +130,26 @@ fun CameraScreen(modelo: Modelo, rota: Rota, onTrocar: (Rota) -> Unit, onVoltar:
                 val n = if (rota.varios) mesas.size else salvas
                 when {
                     !ok -> "Sem espaço para salvar a foto"
+                    semReflexo && mesma.size == 1 -> "Foto 1. Incline um pouco o celular e fotografe a mesma folha."
+                    semReflexo -> "${mesma.size} fotos. Tire mais ou toque em Juntar."
                     rota.varios -> (if (n == 1) "1 foto" else "$n fotos") + ". Troque os itens e fotografe de novo, ou revise."
                     else -> (if (n == 1) "Página salva" else "$n páginas salvas") + ". Vire para a próxima ou conclua."
                 }
             }
         }
-    // No Avançado a pessoa escolhe; nos outros modos a câmera é sempre automática.
+    // No Pro a pessoa escolhe; nos outros modos a câmera é sempre automática.
     captura.automatico = !ui.modo.isFull || ui.automatico
 
+    fun juntar() {
+        if (mesma.isEmpty()) return
+        val alvo = doc ?: modelo.biblioteca.criar().also { doc = it }
+        modelo.juntar(mesma, alvo)
+        mesma = emptyList()
+        salvas++
+    }
+
     val concluir = {
+        if (!captura.fotografando) juntar()
         val alvo = doc
         when {
             captura.fotografando -> Unit
@@ -175,9 +201,6 @@ fun CameraScreen(modelo: Modelo, rota: Rota, onTrocar: (Rota) -> Unit, onVoltar:
 
     Column(Modifier.fillMaxSize().background(Color.Black), horizontalAlignment = Alignment.CenterHorizontally) {
         AppTopBar(if (rota.varios) "Vários itens" else "Digitalizar", onBack = concluir, backLabel = "Fechar a câmera") {
-            if (ui.modo.isFull && !rota.varios) {
-                AppFilterChip(ui.automatico, "Automática", { modelo.automatico(!ui.automatico) })
-            }
             if (captura.temLuz) {
                 val ligada = captura.luz
                 IconAction(
@@ -186,6 +209,18 @@ fun CameraScreen(modelo: Modelo, rota: Rota, onTrocar: (Rota) -> Unit, onVoltar:
                     { captura.mudarLuz(!ligada) },
                     tint = if (ligada) Familia.tokens.accent else Familia.tokens.text2,
                 )
+            }
+        }
+        if (!ui.modo.isUltra && !rota.varios) {
+            FilterRow(Modifier.fillMaxWidth()) {
+                AppFilterChip(semReflexo, "Sem reflexo", {
+                    juntar()
+                    semReflexo = !semReflexo
+                    captura.explicar(
+                        if (semReflexo) "Tire várias fotos da mesma folha, mudando um pouco o ângulo" else "Procurando a folha",
+                    )
+                })
+                if (ui.modo.isFull) AppFilterChip(ui.automatico, "Automática", { modelo.automatico(!ui.automatico) })
             }
         }
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -228,8 +263,15 @@ fun CameraScreen(modelo: Modelo, rota: Rota, onTrocar: (Rota) -> Unit, onVoltar:
             }
             Disparo(permitida && !captura.fotografando, captura::fotografar)
             Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                val n = if (rota.varios) mesas.size else salvas
-                if (n > 0) QuietButton(if (rota.varios) "Revisar ($n)" else "Concluir ($n)", concluir)
+                when {
+                    mesma.isNotEmpty() ->
+                        QuietButton("Juntar (${mesma.size})", {
+                            juntar()
+                            captura.explicar("Juntando. Já pode passar para a próxima folha.")
+                        })
+                    mesas.isNotEmpty() -> QuietButton("Revisar (${mesas.size})", concluir)
+                    salvas > 0 -> QuietButton("Concluir ($salvas)", concluir)
+                }
             }
         }
     }

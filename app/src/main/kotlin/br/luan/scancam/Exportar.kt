@@ -1,7 +1,6 @@
 package br.luan.scancam
 
 import android.content.Context
-import androidx.compose.foundation.layout.size
 import br.luan.scancam.visao.Pdf
 import java.io.File
 import java.io.IOException

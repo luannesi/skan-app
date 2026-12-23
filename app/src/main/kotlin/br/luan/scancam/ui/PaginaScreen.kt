@@ -41,6 +41,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import br.luan.familia.AppFilterChip
 import br.luan.familia.AppIcons
 import br.luan.familia.AppTopBar
+import br.luan.familia.BottomActions
 import br.luan.familia.Familia
 import br.luan.familia.IconAction
 import br.luan.familia.SecondaryButton
@@ -134,7 +135,7 @@ fun PaginaScreen(modelo: Modelo, doc: String, pag: String, onAbrir: (Rota) -> Un
                 }
             }
         }
-        Rodape {
+        BottomActions {
             SecondaryButton("Recortar", {
                 if (modelo.biblioteca.original(doc, pag).exists()) {
                     onAbrir(Rota(Tela.RECORTE, doc, pag))

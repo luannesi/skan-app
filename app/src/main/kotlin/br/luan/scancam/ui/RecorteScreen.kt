@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import br.luan.familia.AppIcons
 import br.luan.familia.AppTopBar
+import br.luan.familia.BottomActions
 import br.luan.familia.Familia
 import br.luan.familia.IconAction
 import br.luan.familia.PrimaryButton
@@ -56,7 +57,7 @@ fun RecorteScreen(modelo: Modelo, doc: String, pag: String, onVoltar: () -> Unit
         }
         Box(Modifier.weight(1f).fillMaxWidth()) { foto?.let { Area(it, area, Modifier.fillMaxSize()) } }
         Dica("Arraste os cantos até as bordas da folha")
-        Rodape {
+        BottomActions {
             SecondaryButton("Foto inteira", { area.itens[0] = Geometria.INTEIRA }, Modifier.weight(1f))
             PrimaryButton("Aplicar", {
                 modelo.ajustar(doc, pag) { it.com(cantos = area.itens[0].clone()) }

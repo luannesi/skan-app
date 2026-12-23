@@ -4,7 +4,12 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 ## [0.4.0] - 2026-12-23
 
+### Adicionado
+- **Sem reflexo:** tire quantas fotos quiser da mesma folha, mudando um pouco o ângulo, e o app junta tudo em uma página sem brilho. Funciona pela câmera e com imagens da galeria, no Minimal e no Pro.
+
 ### Alterado
+- Modos com nomes novos: **Zen**, **Minimal** e **Pro**. Cada um tem agora uma estrutura própria, igual em todos os apps da família ([ADR 0004](docs/adr/familia/0004-tres-modos-de-uso.md)).
+- Zen: o último documento em foco e o botão de digitalizar.
 - PDF, JPG e cópia no Drive saem com nome no padrão do guia: `2026-12-23_contrato-de-locacao_v01.pdf`. A versão sobe quando as páginas mudam.
 - Arquivos do repositório renomeados pelo guia de nomenclatura, com conferência na CI ([ADR 0012](docs/adr/familia/0012-especificacoes-e-nomes.md)).
 

@@ -9,3 +9,4 @@ Só deste app. As que valem para todos estão em [docs/adr/familia](../familia/R
 | 0003 | [Câmera com camera2](0003-camera-com-camera2.md) | Aceita |
 | 0004 | [Cópia no Google Drive por Apps Script do usuário](0004-drive-por-apps-script.md) | Aceita |
 | 0005 | [Várias mesas seguidas, com revisão no fim](0005-varias-mesas-seguidas.md) | Aceita |
+| 0006 | [Várias fotos da mesma folha contra reflexo](0006-varias-fotos-sem-reflexo.md) | Aceita |

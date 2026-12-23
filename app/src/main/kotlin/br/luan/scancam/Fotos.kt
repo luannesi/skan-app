@@ -7,12 +7,11 @@ import android.graphics.Color
 import android.graphics.Matrix
 import android.graphics.Paint
 import android.media.ExifInterface
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.width
 import br.luan.scancam.visao.Deteccao
 import br.luan.scancam.visao.Filtros
 import br.luan.scancam.visao.Geometria
 import br.luan.scancam.visao.Imagem
+import br.luan.scancam.visao.Reflexo
 import br.luan.scancam.visao.VariosItens
 import java.io.File
 import java.io.IOException
@@ -137,21 +136,118 @@ object Fotos {
 
     /** Endireita o quadrilátero [q] e gira de 90 em 90 graus. */
     fun corrigir(b: Bitmap, q: FloatArray, giro: Int): Bitmap {
-        val de = FloatArray(8) { q[it] * if (it % 2 == 0) b.width else b.height }
-        val d = Geometria.tamanho(de, LADO)
+        val d = tamanho(b, q, LADO)
         val voltas = (giro / 90).mod(4)
         val w = d[voltas % 2]
         val h = d[1 - voltas % 2]
         val cantos = floatArrayOf(0f, 0f, w.toFloat(), 0f, w.toFloat(), h.toFloat(), 0f, h.toFloat())
-        val para = FloatArray(8) { cantos[(it + 2 * voltas) % 8] }
+        return endireitar(b, q, FloatArray(8) { cantos[(it + 2 * voltas) % 8] }, w, h, Color.WHITE)
+    }
+
+    /** Largura e altura da folha [q] endireitada. */
+    private fun tamanho(b: Bitmap, q: FloatArray, lado: Int) =
+        Geometria.tamanho(FloatArray(8) { q[it] * if (it % 2 == 0) b.width else b.height }, lado)
+
+    /** Leva o quadrilátero [q], de 0 a 1 na foto, aos pontos [para] de uma imagem [w] x [h] com fundo [fundo]. */
+    private fun endireitar(b: Bitmap, q: FloatArray, para: FloatArray, w: Int, h: Int, fundo: Int): Bitmap {
+        val de = FloatArray(8) { q[it] * if (it % 2 == 0) b.width else b.height }
         val m = Matrix()
         if (!m.setPolyToPoly(de, 0, para, 0, 4)) m.setScale(w / b.width.toFloat(), h / b.height.toFloat())
         val r = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         Canvas(r).run {
-            drawColor(Color.WHITE)
+            drawColor(fundo)
             drawBitmap(b, m, Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
         }
         return r
+    }
+
+    /** Resultado de [juntar]: a imagem, os cantos da folha nela e a parte que tinha reflexo. */
+    class Juntada(val imagem: Bitmap, val cantos: FloatArray, val corrigido: Float, val usadas: Int)
+
+    /** Folga em volta da folha, para ainda dar para reajustar o corte. */
+    private const val MARGEM = .05f
+
+    /**
+     * Junta fotos da mesma folha para tirar reflexos. Abre uma por vez, então aceita qualquer quantidade. Nulo se não
+     * houver duas em que a folha apareça inteira e combine.
+     */
+    fun juntar(arquivos: List<File>): Juntada? {
+        class Folha(val arquivo: File, val cantos: FloatArray, val pequena: IntArray)
+        var medida: IntArray? = null
+        var final = IntArray(0)
+        val folhas =
+            arquivos.mapNotNull { f ->
+                val b = abrir(f)
+                try {
+                    val q = detectar(b) ?: return@mapNotNull null
+                    val d = medida ?: tamanho(b, q, Reflexo.LADO).also { medida = it }
+                    if (final.isEmpty()) final = tamanho(b, q, (LADO / (1 + 2 * MARGEM)).toInt())
+                    val p = endireitar(b, q, retangulo(0f, 0f, d[0].toFloat(), d[1].toFloat()), d[0], d[1], Color.WHITE)
+                    Folha(f, q, pixels(p)).also { p.recycle() }
+                } finally {
+                    b.recycle()
+                }
+            }
+        val (pw, ph) = medida ?: return null
+        val plano = Reflexo.planejar(folhas.map { it.pequena }, pw, ph) ?: return null
+        val mx = final[0] * MARGEM
+        val my = final[1] * MARGEM
+        val w = (final[0] + 2 * mx).roundToInt()
+        val h = (final[1] + 2 * my).roundToInt()
+        val lugar = retangulo(mx, my, mx + final[0], my + final[1])
+        var saida: Bitmap? = null
+        for (parte in plano.partes) {
+            val folha = folhas[parte.foto]
+            val b = abrir(folha.arquivo)
+            val grande =
+                endireitar(
+                    b,
+                    naFoto(folha.cantos, parte.folha),
+                    lugar,
+                    w,
+                    h,
+                    if (saida ==
+                        null
+                    ) {
+                        Color.WHITE
+                    } else {
+                        Color.TRANSPARENT
+                    },
+                )
+            b.recycle()
+            val destino = saida
+            if (destino == null) {
+                saida = grande
+            } else {
+                misturar(destino, grande, plano, parte)
+                grande.recycle()
+            }
+        }
+        val cantos = FloatArray(8) { lugar[it] / if (it % 2 == 0) w else h }
+        return saida?.let { Juntada(it, cantos, plano.corrigido, folhas.size - plano.descartadas) }
+    }
+
+    private fun misturar(destino: Bitmap, fonte: Bitmap, plano: Reflexo.Plano, parte: Reflexo.Parte) {
+        val w = destino.width
+        val faixa = 64
+        val d = IntArray(w * faixa)
+        val f = IntArray(w * faixa)
+        for (y in 0 until destino.height step faixa) {
+            val n = min(faixa, destino.height - y)
+            destino.getPixels(d, 0, w, 0, y, w, n)
+            fonte.getPixels(f, 0, w, 0, y, w, n)
+            Reflexo.misturar(d, f, w, destino.height, y, n, plano, parte, MARGEM)
+            destino.setPixels(d, 0, w, 0, y, w, n)
+        }
+    }
+
+    private fun retangulo(l: Float, t: Float, r: Float, b: Float) = floatArrayOf(l, t, r, t, r, b, l, b)
+
+    /** Pontos [p], dados em relação à folha endireitada, no lugar deles na foto em que a folha tem os cantos [cantos]. */
+    private fun naFoto(cantos: FloatArray, p: FloatArray): FloatArray {
+        val m = Matrix()
+        m.setPolyToPoly(Geometria.INTEIRA, 0, cantos, 0, 4)
+        return FloatArray(8).also { m.mapPoints(it, p) }
     }
 
     /** Aplica o filtro em faixas, para caber na memória. */

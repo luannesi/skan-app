@@ -9,9 +9,9 @@ import br.luan.familia.ThemeMode
 val AppMode.resumo: String
     get() =
         when (this) {
-            AppMode.ULTRA -> "Digitalizar uma folha e compartilhar o PDF."
-            AppMode.MINIMAL -> "Digitalizar, separar vários itens, ajustar e compartilhar."
-            AppMode.FULL -> "Tudo: pastas, etiquetas, impressão, câmera manual e cópia no Drive."
+            AppMode.ULTRA -> "Digitalizar uma folha e compartilhar o PDF"
+            AppMode.MINIMAL -> "Vários itens, fotos sem reflexo, filtros e busca"
+            AppMode.FULL -> "Tudo: pastas, etiquetas, impressão, câmera manual e cópia no Drive"
         }
 
 /** Preferências do app, no mesmo arquivo das versões anteriores. */

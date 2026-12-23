@@ -3,9 +3,6 @@ package br.luan.scancam.ui
 import android.content.Context
 import android.os.SystemClock
 import android.view.TextureView
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -25,7 +22,12 @@ import kotlinx.coroutines.withContext
  * Estado da câmera: olha a prévia algumas vezes por segundo, desenha o que achou e decide a hora da foto.
  * [aoFotografar] guarda a imagem e devolve a frase para mostrar.
  */
-class Captura(contexto: Context, private val varios: Boolean, private val aoFotografar: (ByteArray) -> String) : Camera.Ouvinte {
+class Captura(
+    contexto: Context,
+    private val varios: Boolean,
+    private val depois: () -> String,
+    private val aoFotografar: (ByteArray) -> String,
+) : Camera.Ouvinte {
     private val camera = Camera(contexto, this)
     private val estabilidade = Estabilidade()
 
@@ -75,6 +77,9 @@ class Captura(contexto: Context, private val varios: Boolean, private val aoFoto
         dica = "Fotografando, mantenha firme"
         if (!camera.fotografar()) aoFalharFoto()
     }
+
+    /** Mostra uma explicação por alguns segundos, no lugar das dicas. */
+    fun explicar(texto: String) = recado(texto)
 
     private fun recado(texto: String) {
         dica = texto
@@ -150,7 +155,7 @@ class Captura(contexto: Context, private val varios: Boolean, private val aoFoto
             when {
                 s == Situacao.PROCURANDO -> "Procurando a folha"
                 !automatico -> "Folha encontrada. Toque para fotografar."
-                s == Situacao.JA_FOTOGRAFADA -> "Vire para a próxima página ou conclua"
+                s == Situacao.JA_FOTOGRAFADA -> depois()
                 s == Situacao.ACHOU -> "Folha encontrada"
                 else -> "Mantenha firme"
             }

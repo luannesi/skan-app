@@ -26,6 +26,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import br.luan.familia.AppFilterChip
 import br.luan.familia.AppIcons
 import br.luan.familia.AppTopBar
+import br.luan.familia.BottomActions
 import br.luan.familia.Familia
 import br.luan.familia.IconAction
 import br.luan.familia.PrimaryButton
@@ -157,7 +158,7 @@ fun RevisaoScreen(modelo: Modelo, rota: Rota, onTrocar: (Rota) -> Unit, onVoltar
                 AppFilterChip(ui.juntos, "Um só documento", { modelo.juntos(true) })
             }
         }
-        Rodape {
+        BottomActions {
             val n = area.itens.size
             PrimaryButton(
                 when {

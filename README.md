@@ -6,6 +6,7 @@ Digitaliza documentos com a câmera e guarda tudo no celular. App Android em Kot
 
 - Acha as bordas da folha ao vivo e fotografa sozinho quando ela está parada, página após página.
 - **Vários itens:** uma foto da mesa com várias folhas ou fotografias vira uma imagem por item. Dá para fotografar várias mesas seguidas e revisar tudo no fim.
+- **Sem reflexo:** junta quantas fotos você quiser da mesma folha, tiradas de ângulos um pouco diferentes, em uma página sem brilho.
 - Corrige a perspectiva, tira as sombras e aplica filtro de cor, cinza ou preto e branco.
 - Compartilha em PDF ou JPG.
 - Copia para uma pasta sua do Google Drive, se você ligar.
@@ -14,13 +15,13 @@ O original é sempre mantido: recorte, giro e filtro podem ser refeitos sem perd
 
 ## Modos de uso
 
-Instalação nova começa no **Minimalista**. A troca fica em Ajustes e não apaga nada.
+Instalação nova começa no **Minimal**. A troca fica em Ajustes e não apaga nada.
 
 | Modo | O que aparece |
 |---|---|
-| Ultra minimalista | Digitalizar uma folha, ajustar o corte e compartilhar o PDF |
-| Minimalista | Também vários itens, importar da galeria, filtros, busca, JPG e reordenação |
-| Avançado | Tudo: pastas, etiquetas, favoritos, câmera manual, salvar no celular, imprimir e cópia no Google Drive |
+| Zen | O último documento e o botão Digitalizar. Dá para ajustar o corte e compartilhar o PDF |
+| Minimal | Lista e busca, vários itens, fotos sem reflexo, importar da galeria, filtros de imagem, JPG e reordenação |
+| Pro | Tudo: pastas, etiquetas, favoritos, câmera manual, salvar no celular, imprimir e cópia no Google Drive |
 
 ## Vários itens: como funciona
 

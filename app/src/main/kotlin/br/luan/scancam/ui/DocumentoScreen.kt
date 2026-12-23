@@ -61,6 +61,7 @@ import br.luan.familia.AppFilterChip
 import br.luan.familia.AppIcons
 import br.luan.familia.AppMode
 import br.luan.familia.AppTopBar
+import br.luan.familia.BottomActions
 import br.luan.familia.EmptyState
 import br.luan.familia.Familia
 import br.luan.familia.IconAction
@@ -126,7 +127,7 @@ fun DocumentoScreen(modelo: Modelo, doc: String, onAbrir: (Rota) -> Unit, onVolt
         } else {
             Grade(modelo, d, prontas, Modifier.weight(1f)) { onAbrir(Rota(Tela.PAGINA, doc, it.id)) }
         }
-        Rodape {
+        BottomActions {
             SecondaryButton("Adicionar", {
                 if (ui.modo.isUltra) onAbrir(Rota(Tela.CAMERA, doc)) else aberta = Aberta.ADICIONAR
             }, Modifier.weight(1f), AppIcons.Plus)

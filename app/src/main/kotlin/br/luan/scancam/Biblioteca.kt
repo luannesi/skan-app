@@ -2,7 +2,6 @@ package br.luan.scancam
 
 import android.content.Context
 import android.util.Log
-import androidx.compose.foundation.layout.size
 import br.luan.scancam.visao.Filtros
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -179,6 +178,10 @@ class Biblioteca private constructor(private val raiz: File) {
     /** Resultado da importação: os cantos achados ou o erro. Não cria versão nova. */
     fun importada(doc: String, pag: String, cantos: FloatArray?, erro: Boolean) =
         mudarPagina(doc, pag) { it.com(cantos = cantos ?: it.cantos, erro = erro) }
+
+    /** Resultado de várias fotos da mesma folha. Não cria versão nova: a página ainda não tinha sido preparada. */
+    fun juntada(doc: String, pag: String, cantos: FloatArray, filtro: Int) =
+        mudarPagina(doc, pag) { it.com(cantos = cantos, filtro = filtro, erro = false) }
 
     fun mover(doc: String, de: Int, para: Int) =
         mudar(doc) { d ->
