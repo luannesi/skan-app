@@ -2,6 +2,7 @@ package br.luan.scancam.visao
 
 import java.util.TreeMap
 import kotlin.math.abs
+import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
 
@@ -32,12 +33,12 @@ object VariosItens {
         val achados = mutableListOf<FloatArray>()
         val comBordas = BooleanArray(n) { dist[it] > 1 || g.modulo[it] > forte }
         val emendada = Imagem.morfologia(Imagem.morfologia(comBordas, w, h, 2, true), w, h, 2, false)
-        manchas(px, emendada, 3, g, w, h, achados)
+        manchas(px, dist, emendada, 3, g, w, h, achados)
         // Segunda leitura, sem emendar vãos: separa itens próximos.
         val soCor = BooleanArray(n) { dist[it] > 1.15f }
-        manchas(px, soCor, 3, g, w, h, achados)
-        manchas(px, soCor, 5, g, w, h, achados)
-        val itens = emOrdemDeLeitura(escolher(achados), h * .12f)
+        manchas(px, dist, soCor, 3, g, w, h, achados)
+        manchas(px, dist, soCor, 5, g, w, h, achados)
+        val itens = emOrdemDeLeitura(escolher(achados.sortedByDescending { Deteccao.nota(it, g, w, h, 5f) }), h * .12f)
         itens.forEach {
             Geometria.ordenar(it)
             Geometria.paraFracoes(it, w, h)
@@ -78,6 +79,7 @@ object VariosItens {
 
     private fun manchas(
         px: IntArray,
+        dist: FloatArray,
         mascara: BooleanArray,
         abre: Int,
         g: Imagem.Gradiente,
@@ -91,6 +93,7 @@ object VariosItens {
         val m = Imagem.morfologia(Imagem.morfologia(cheia, w, h, abre, false), w, h, abre, true)
         val rotulo = IntArray(n)
         val fila = IntArray(n)
+        val emendas = Emendas(g, dist, w, h, m)
         var id = 0
         for (inicio in 0 until n) {
             if (!m[inicio] || rotulo[inicio] != 0) continue
@@ -114,13 +117,45 @@ object VariosItens {
                 if (i < n - w) visitar(i + w)
             }
             if (b < n * .008f) continue
+            // Itens encostados formam uma mancha só: corta nas emendas e ajusta cada pedaço.
+            val pedacos = emendas.dividir(fila.copyOf(b), { p -> moldura(p, w) })
+            if (pedacos.size > 1) {
+                for (p in pedacos) pedaco(p, g, w, h)?.let { saida += it }
+                continue
+            }
             val q = quadrilatero(fila, b, w)
             val inteiro = if (q != null && b > .88f * Geometria.area(q)) aceitar(q, g, w, h) else null
             if (inteiro != null) saida += inteiro else separar(px, rotulo, id, fila, b, g, w, h, saida)
         }
     }
 
-    /** Junta as leituras: descarta repetidos, itens dentro de outros e blocos que na verdade são vários itens. */
+    /** Um item cortado de um bloco. Se as bordas não ajudarem no ajuste, valem os cortes, que já são bons. */
+    private fun pedaco(
+        pontos: IntArray,
+        g: Imagem.Gradiente,
+        w: Int,
+        h: Int,
+    ): FloatArray? {
+        if (pontos.size < w * h * .008f) return null
+        val q = quadrilatero(pontos, pontos.size, w) ?: return null
+        if (pontos.size < .8f * Geometria.area(q)) return null
+        aceitar(q, g, w, h)?.let { return it }
+        if (pontos.size < .9f * Geometria.area(q)) return null
+        val fino = Deteccao.refinar(q, g, w, h)
+        return listOf(fino, q).firstOrNull { Geometria.convexo(it) && Geometria.proporcional(it) }
+    }
+
+    /** O quadrilátero em volta de um bloco cheio; se ele tiver reentrâncias, o menor retângulo. */
+    private fun moldura(
+        pontos: IntArray,
+        w: Int,
+    ): FloatArray? {
+        val q = quadrilatero(pontos, pontos.size, w)
+        if (q != null && pontos.size > .88f * Geometria.area(q)) return q.also(Geometria::ordenar)
+        return menorRetangulo(pontos, w)?.also(Geometria::ordenar)
+    }
+
+    /** Junta as leituras, da mais para a menos certa: descarta repetidos, itens dentro de outros e blocos que na verdade são vários itens. */
     private fun escolher(l: List<FloatArray>): List<FloatArray> {
         val s = Geometria::sobreposto
         val unicos = mutableListOf<FloatArray>()
@@ -393,6 +428,43 @@ object VariosItens {
         n: Int,
         w: Int,
     ): FloatArray? {
+        val p = contorno(pontos, n, w) ?: return null
+        while (p.size > 4) if (!tirarUmLado(p)) return null
+        if (p.size != 4) return null
+        val q = FloatArray(8) { p[it / 2][it % 2].toFloat() }
+        return q.takeIf(Geometria::convexo)
+    }
+
+    private fun menorRetangulo(
+        pontos: IntArray,
+        w: Int,
+    ): FloatArray? {
+        val p = contorno(pontos, pontos.size, w) ?: return null
+        var menor = Double.MAX_VALUE
+        var r: FloatArray? = null
+        for (i in p.indices) {
+            val j = (i + 1) % p.size
+            val c = hypot(p[j][0] - p[i][0], p[j][1] - p[i][1])
+            if (c < 1e-6) continue
+            val ux = (p[j][0] - p[i][0]) / c
+            val uy = (p[j][1] - p[i][1]) / c
+            val s = p.map { it[0] * ux + it[1] * uy }
+            val t = p.map { it[1] * ux - it[0] * uy }
+            val area = (s.max() - s.min()) * (t.max() - t.min())
+            if (area >= menor) continue
+            menor = area
+            val cantos = listOf(s.min() to t.min(), s.max() to t.min(), s.max() to t.max(), s.min() to t.max())
+            r = cantos.flatMap { (a, b) -> listOf((a * ux - b * uy).toFloat(), (a * uy + b * ux).toFloat()) }.toFloatArray()
+        }
+        return r
+    }
+
+    /** Envoltória convexa dos pontos. */
+    private fun contorno(
+        pontos: IntArray,
+        n: Int,
+        w: Int,
+    ): MutableList<DoubleArray>? {
         val linhas = TreeMap<Int, IntArray>()
         for (k in 0 until n) {
             val x = pontos[k] % w
@@ -406,11 +478,7 @@ object VariosItens {
             if (e[1] != e[0]) extremos += doubleArrayOf(e[1].toDouble(), y.toDouble())
         }
         if (extremos.size < 4) return null
-        val p = envoltoria(extremos.sortedWith(compareBy({ it[0] }, { it[1] })))
-        while (p.size > 4) if (!tirarUmLado(p)) return null
-        if (p.size != 4) return null
-        val q = FloatArray(8) { p[it / 2][it % 2].toFloat() }
-        return q.takeIf(Geometria::convexo)
+        return envoltoria(extremos.sortedWith(compareBy({ it[0] }, { it[1] })))
     }
 
     /** Produto vetorial de ab e ac. */

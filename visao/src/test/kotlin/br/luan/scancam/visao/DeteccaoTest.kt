@@ -76,11 +76,16 @@ class DeteccaoTest {
         assertTrue("folhas certas: $certas de ${casos.size}", certas >= MINIMO_FOLHAS)
     }
 
-    @Test fun achaOsItensDaMesa() {
+    @Test fun achaOsItensDaMesa() = medir("mesas", MINIMO_ITENS, MAXIMO_EXTRAS)
+
+    /** De 4 a 12 fotos e folhas em fileiras, encostadas ou quase. */
+    @Test fun separaItensEncostados() = medir("grades", MINIMO_ENCOSTADOS, MAXIMO_EXTRAS_ENCOSTADOS)
+
+    private fun medir(pasta: String, minimo: Int, maximoExtras: Int) {
         var certos = 0
         var total = 0
         var extras = 0
-        for (c in casos("mesas")) {
+        for (c in casos(pasta)) {
             val p = reduzida(c.foto, 480)
             val itens = VariosItens.detectar(pixels(p), p.width, p.height)
             VariosItens.refinar(itens, pixels(c.foto), c.foto.width, c.foto.height)
@@ -89,9 +94,9 @@ class DeteccaoTest {
             total += c.cantos.size
             extras += itens.size - achados
         }
-        println("itens certos: $certos de $total, extras $extras")
-        assertTrue("itens certos: $certos de $total", certos >= MINIMO_ITENS)
-        assertTrue("itens a mais: $extras", extras <= MAXIMO_EXTRAS)
+        println("$pasta: $certos de $total, extras $extras")
+        assertTrue("$pasta: $certos de $total", certos >= minimo)
+        assertTrue("$pasta, itens a mais: $extras", extras <= maximoExtras)
     }
 
     @Test fun mesaVaziaNaoTemFolha() {
@@ -101,7 +106,9 @@ class DeteccaoTest {
 
     private companion object {
         const val MINIMO_FOLHAS = 17
-        const val MINIMO_ITENS = 41
+        const val MINIMO_ITENS = 42
         const val MAXIMO_EXTRAS = 4
+        const val MINIMO_ENCOSTADOS = 80
+        const val MAXIMO_EXTRAS_ENCOSTADOS = 26
     }
 }
