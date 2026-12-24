@@ -89,7 +89,7 @@ public class Documento extends Tela implements Motor.Ouvinte {
   private void exportar(final int modo, final Uri destino) {
     exportando = true; resumo.setText("Gerando arquivo"); final Context c = getApplicationContext(); Motor.pedirFaltantes(this, doc);
     Motor.fila.execute(new Runnable() { public void run() {
-      List<File> l = null; try { l = Exportar.gerar(c, doc, modo != 1, Exportar.novaPasta(c)); if (modo == 2) { OutputStream o = c.getContentResolver().openOutputStream(destino, "w"); if (o == null) throw new IOException("destino"); InputStream e = new FileInputStream(l.get(0)); try { byte[] b = new byte[65536]; int n; while ((n = e.read(b)) > 0) o.write(b, 0, n); } finally { e.close(); o.close(); } } } catch (Exception e) { android.util.Log.e("ScanCam", "Exportação", e); l = null; }
+      List<File> l = null; try { l = Exportar.gerar(c, doc, modo != 1, Exportar.novaPasta(c)); if (modo == 2) { OutputStream o = c.getContentResolver().openOutputStream(destino, "w"); if (o == null) throw new IOException("destino"); InputStream e = new FileInputStream(l.get(0)); try { byte[] b = new byte[65536]; int n; while ((n = e.read(b)) > 0) o.write(b, 0, n); } finally { e.close(); o.close(); } } } catch (Exception e) { android.util.Log.e("Skan", "Exportação", e); l = null; }
       final List<File> fs = l;
       Motor.ui.post(new Runnable() { public void run() {
         exportando = false; if (fs != null && modo == 2) Toast.makeText(c, "PDF salvo", Toast.LENGTH_SHORT).show(); if (isFinishing() || isDestroyed()) return; atualizar(); if (fs == null) { aviso("Não consegui gerar o arquivo. Verifique o espaço livre e tente de novo."); return; }

@@ -22,5 +22,5 @@ public class Cantos extends Tela {
   @Override protected void onSaveInstanceState(Bundle o) { super.onSaveInstanceState(o); if (area != null) o.putFloatArray("q", area.itens.get(0)); }
 
   /** Evita que o gesto de voltar do Android roube o arraste perto da borda (API 29+, por reflexão porque a base de compilação é antiga). */
-  static void semGesto(View v, int w, int h) { try { View.class.getMethod("setSystemGestureExclusionRects", java.util.List.class).invoke(v, java.util.Collections.singletonList(new Rect(0, 0, w, h))); } catch (Exception e) { android.util.Log.w("ScanCam", e.toString()); } }
+  static void semGesto(View v, int w, int h) { try { View.class.getMethod("setSystemGestureExclusionRects", java.util.List.class).invoke(v, java.util.Collections.singletonList(new Rect(0, 0, w, h))); } catch (Exception e) { android.util.Log.w("Skan", e.toString()); } }
 }

@@ -41,10 +41,10 @@ final class Nuvem {
         JSONObject r = pedir(p.getString("url", ""), new JSONObject().put("chave", chave(c)).put("acao", "enviar").put("pasta", p.getString("pasta", "")).put("data", new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date(d.criado))).put("nome", f.getName()).put("mime", f.getName().endsWith(".pdf") ? "application/pdf" : "image/jpeg").put("anterior", d.remoto), f);
         Arquivo.enviado(c, d.id, estado, r.getString("id")); enviou = true;
       } catch (Erro e) { erro = e.getMessage(); if (!e.definitivo) { repetir = true; break; } if (!erro.startsWith("\"")) break; }
-      catch (Exception e) { Log.w("ScanCam", "envio", e); erro = "Sem conexão com o Google Drive. Vou tentar de novo."; repetir = true; break; }
+      catch (Exception e) { Log.w("Skan", "envio", e); erro = "Sem conexão com o Google Drive. Vou tentar de novo."; repetir = true; break; }
       finally { File[] l = dir.listFiles(); if (l != null) for (File f : l) f.delete(); dir.delete(); }
     }
-    if (enviou) try { indice(c); } catch (Exception e) { Log.w("ScanCam", "índice", e); }
+    if (enviou) try { indice(c); } catch (Exception e) { Log.w("Skan", "índice", e); }
     SharedPreferences.Editor e = p.edit().putString("erro", erro); if (erro.isEmpty()) e.putLong("quando", System.currentTimeMillis()); e.apply(); return repetir;
   }
   /** Lista de documentos com pastas e etiquetas, para uma futura restauração. */
@@ -74,7 +74,7 @@ final class Nuvem {
       if (s == 401 || s == 403 || s == 404) throw new Erro("O Google recusou o acesso. Confira o endereço e a implantação do script.", true);
       if (s != 200) throw new Erro("O Google respondeu com erro " + s + ". Vou tentar de novo.", false);
       InputStream e = h.getInputStream(); ByteArrayOutputStream m = new ByteArrayOutputStream(); try { byte[] b = new byte[8192]; int n; while ((n = e.read(b)) > 0 && m.size() < 2 << 20) m.write(b, 0, n); } finally { e.close(); }
-      JSONObject r; try { r = new JSONObject(m.toString("UTF-8")); } catch (JSONException x) { throw new Erro("O endereço não respondeu como o script do ScanCam. Confira se o código foi colado e implantado.", true); }
+      JSONObject r; try { r = new JSONObject(m.toString("UTF-8")); } catch (JSONException x) { throw new Erro("O endereço não respondeu como o script do Skan. Confira se o código foi colado e implantado.", true); }
       String er = r.optString("erro"); if (er.equals("chave")) throw new Erro("A chave do script é diferente. Copie o código de novo e reimplante.", true); if (!er.isEmpty()) throw new Erro("Google Drive: " + er, false);
       return r;
     } finally { h.disconnect(); }

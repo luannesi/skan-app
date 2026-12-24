@@ -1,4 +1,4 @@
-# ScanCam
+# Skan
 
 App Android (Java nativo, sem bibliotecas externas) que digitaliza documentos com a câmera e guarda tudo no celular. A internet só é usada pela cópia no Google Drive, que vem desligada.
 

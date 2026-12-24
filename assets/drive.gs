@@ -1,4 +1,4 @@
-// ScanCam: cópia no Google Drive. Este código roda na sua conta e só aceita pedidos com a chave abaixo.
+// Skan: cópia no Google Drive. Este código roda na sua conta e só aceita pedidos com a chave abaixo.
 const CHAVE = '__CHAVE__';
 
 function doPost(e) {
