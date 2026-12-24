@@ -84,7 +84,7 @@ fun PaginaScreen(modelo: Modelo, doc: String, pag: String, onAbrir: (Rota) -> Un
     }
 
     Column(Modifier.fillMaxSize()) {
-        AppTopBar("Página ${i + 1} de ${d.paginas.size}", onBack = onVoltar) {
+        AppTopBar("${i + 1} de ${d.paginas.size}", onBack = onVoltar) {
             if (ui.modo.isFull && d.paginas.size > 1) {
                 IconAction(AppIcons.ChevronUp, "Mover para antes", { modelo.biblioteca.mover(doc, i, i - 1) }, enabled = i > 0)
                 IconAction(

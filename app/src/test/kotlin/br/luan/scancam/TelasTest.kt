@@ -28,6 +28,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowDialog
 import java.io.File
 
 /** Abre o app de verdade, prepara fotos de teste nos três modos e salva imagens das telas para revisão. */
@@ -127,7 +128,7 @@ class TelasTest {
         compose.onNodeWithText("Fechar").performClick()
 
         compose.onNodeWithContentDescription("Página 1").performClick()
-        esperar("página") { textos("Página 1 de 3") == 1 && icones("Página 1") == 1 }
+        esperar("página") { textos("1 de 3") == 1 && icones("Página 1") == 1 }
         compose.onNodeWithText("Preto e branco").performClick()
         esperar("filtro aplicado") {
             b
@@ -149,7 +150,7 @@ class TelasTest {
         assertTrue("PDF pesquisável, já com o texto da versão nova", "<4C6F6361E7E36F20>" in pdf.readText(Charsets.ISO_8859_1))
         compose.onNodeWithContentDescription("Texto da página").performClick()
         esperar("texto da página") { textos("Locação residencial") == 1 && textos("Copiar") == 1 }
-        foto("11_texto_da_pagina")
+        foto("11_texto_da_pagina", janela = true)
         compose.onNodeWithText("Fechar").performClick()
 
         compose.onNodeWithContentDescription("Excluir a página").performClick()
@@ -189,9 +190,9 @@ class TelasTest {
         }
     }
 
-    private fun foto(nome: String) {
+    private fun foto(nome: String, janela: Boolean = false) {
         compose.waitForIdle()
-        val tela = compose.activity.window.decorView
+        val tela = if (janela) checkNotNull(ShadowDialog.getLatestDialog().window).decorView else compose.activity.window.decorView
         val bitmap = Bitmap.createBitmap(tela.width, tela.height, Bitmap.Config.ARGB_8888)
         compose.runOnUiThread { tela.draw(Canvas(bitmap)) }
         val pasta = File("build/screenshots").apply { mkdirs() }
