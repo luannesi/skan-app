@@ -69,8 +69,8 @@ data class Doc(
 }
 
 /**
- * Os documentos: uma pasta por documento, com `doc.json`, as fotos originais (`_o.jpg`) e as páginas prontas
- * (`_versão.jpg`). O formato é o mesmo desde a versão 0.1 (docs/adr/app/0002).
+ * Os documentos: uma pasta por documento, com `doc.json`, as fotos originais (`_o.jpg`), as páginas prontas
+ * (`_versão.jpg`) e o texto delas (`_versão.txt`). O formato é o mesmo desde a versão 0.1 (docs/adr/app/0002).
  */
 class Biblioteca private constructor(private val raiz: File) {
     private val estado = MutableStateFlow(ler())
@@ -86,6 +86,9 @@ class Biblioteca private constructor(private val raiz: File) {
     fun original(doc: String, pag: String) = File(pasta(doc), pag + "_o.jpg")
 
     fun pronta(doc: String, p: Pagina) = File(pasta(doc), "${p.id}_${p.versao}.jpg")
+
+    /** O texto reconhecido na página pronta: vale só para a versão dela. */
+    fun texto(doc: String, p: Pagina) = File(pasta(doc), "${p.id}_${p.versao}.txt")
 
     fun doc(id: String): Doc? = estado.value[id]
 
@@ -217,7 +220,11 @@ class Biblioteca private constructor(private val raiz: File) {
                 apagar(d.id)
                 continue
             }
-            val validos = d.paginas.flatMap { listOf("${it.id}_o.jpg", "${it.id}_c.jpg", "${it.id}_${it.versao}.jpg") }.toSet()
+            val validos =
+                d.paginas
+                    .flatMap {
+                        listOf("${it.id}_o.jpg", "${it.id}_c.jpg", "${it.id}_${it.versao}.jpg", "${it.id}_${it.versao}.txt")
+                    }.toSet()
             pasta(d.id)
                 .listFiles()
                 .orEmpty()

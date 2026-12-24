@@ -65,7 +65,7 @@ class PaginaTest {
                 .lines()
                 .filter { it.endsWith(" 00000 n ") }
                 .map { it.take(10).toInt() }
-        assertEquals(9, posicoes.size)
+        assertEquals(10, posicoes.size)
         posicoes.forEachIndexed { i, p -> assertTrue("objeto ${i + 1}", s.startsWith("${i + 1} 0 obj", p)) }
     }
 }

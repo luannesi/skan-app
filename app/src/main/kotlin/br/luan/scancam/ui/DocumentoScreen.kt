@@ -78,7 +78,7 @@ import br.luan.scancam.pastas
 import kotlinx.coroutines.launch
 import java.io.File
 
-private enum class Aberta { OPCOES, RENOMEAR, ORGANIZAR, ADICIONAR, IMPORTAR, COMPARTILHAR }
+private enum class Aberta { OPCOES, RENOMEAR, ORGANIZAR, ADICIONAR, IMPORTAR, COMPARTILHAR, TEXTO }
 
 /** Um documento: páginas em grade, com reordenação por arraste, e exportação. */
 @Composable
@@ -164,7 +164,7 @@ fun DocumentoScreen(modelo: Modelo, doc: String, onAbrir: (Rota) -> Unit, onVolt
         Aberta.IMPORTAR -> JanelaImportar(modelo, doc, onAbrir, fechar)
         Aberta.COMPARTILHAR ->
             Janela("Compartilhar", fechar) {
-                ActionRow("PDF", compartilharPdf, icon = AppIcons.FileText, inset = 0.dp)
+                ActionRow("PDF", compartilharPdf, icon = AppIcons.FileText, inset = 0.dp, summary = "Dá para buscar e copiar o texto")
                 ActionRow(if (d.paginas.size == 1) "Imagem JPG" else "Imagens JPG", {
                     exportar(pdf = false) { contexto.compartilhar(it, "image/jpeg") }
                 }, icon = AppIcons.Image, inset = 0.dp)
@@ -178,6 +178,10 @@ fun DocumentoScreen(modelo: Modelo, doc: String, onAbrir: (Rota) -> Unit, onVolt
                     }, icon = AppIcons.Printer, inset = 0.dp)
                 }
             }
+        Aberta.TEXTO -> {
+            val lidos by modelo.motor.textos.collectAsStateWithLifecycle()
+            JanelaTexto("Texto do documento", modelo.motor.textoDo(d, lidos), fechar)
+        }
         null -> Unit
     }
 }
@@ -302,6 +306,7 @@ private fun Opcoes(
 ) {
     Janela("Opções", onFechar) {
         ActionRow("Renomear", { onAbrir(Aberta.RENOMEAR) }, icon = AppIcons.Pencil, inset = 0.dp)
+        if (!modo.isUltra) ActionRow("Texto do documento", { onAbrir(Aberta.TEXTO) }, icon = AppIcons.ScanText, inset = 0.dp)
         if (modo.isFull) {
             ActionRow("Pasta e etiquetas", { onAbrir(Aberta.ORGANIZAR) }, icon = AppIcons.Folder, inset = 0.dp)
             ActionRow(if (d.favorito) "Tirar dos favoritos" else "Favoritar", {

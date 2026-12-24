@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.CAMERA" />
     <!-- Só para a cópia no Google Drive, que começa desligada. -->
@@ -18,6 +19,11 @@
         android:largeHeap="true"
         android:supportsRtl="true"
         android:theme="@style/Theme.Skan">
+
+        <!-- O reconhecedor de texto mandaria estatísticas de uso ao Google. Sem este serviço, não há para onde mandar. -->
+        <service
+            android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"
+            tools:node="remove" />
 
         <activity
             android:name=".Main"

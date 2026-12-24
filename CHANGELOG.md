@@ -2,6 +2,14 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [0.6.0] - 2026-12-24
+
+### Adicionado
+- **Texto dos documentos:** cada página é lida no próprio celular, sem internet. Os documentos que já existiam são lidos aos poucos.
+- A busca acha o que está escrito nas páginas e mostra o trecho.
+- O PDF permite buscar e copiar o texto em qualquer leitor.
+- Ver e copiar o texto de uma página ou do documento inteiro, no Minimal e no Pro.
+
 ## [0.5.0] - 2026-12-23
 
 ### Adicionado

@@ -25,6 +25,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -76,6 +77,12 @@ fun PaginaScreen(modelo: Modelo, doc: String, pag: String, onAbrir: (Rota) -> Un
     var mostrada by remember { mutableStateOf<ImageBitmap?>(null) }
     LaunchedEffect(imagem) { imagem?.let { mostrada = it.asImageBitmap() } }
 
+    var comTexto by rememberSaveable { mutableStateOf(false) }
+    if (comTexto) {
+        val lidos by modelo.motor.textos.collectAsStateWithLifecycle()
+        JanelaTexto("Texto da página", lidos[modelo.motor.chave(p)]) { comTexto = false }
+    }
+
     Column(Modifier.fillMaxSize()) {
         AppTopBar("Página ${i + 1} de ${d.paginas.size}", onBack = onVoltar) {
             if (ui.modo.isFull && d.paginas.size > 1) {
@@ -87,6 +94,7 @@ fun PaginaScreen(modelo: Modelo, doc: String, pag: String, onAbrir: (Rota) -> Un
                     enabled = i < d.paginas.lastIndex,
                 )
             }
+            if (!ui.modo.isUltra) IconAction(AppIcons.ScanText, "Texto da página", { comTexto = true })
             IconAction(AppIcons.Trash2, "Excluir a página", {
                 onVoltar()
                 modelo.excluirPagina(doc, pag)

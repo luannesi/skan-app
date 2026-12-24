@@ -20,8 +20,10 @@ android {
         applicationId = "br.luan.scancam"
         minSdk = 30
         targetSdk = 36
-        versionCode = 6
-        versionName = "0.5.0"
+        versionCode = 7
+        versionName = "0.6.0"
+        // O reconhecedor de texto traz código nativo: só o dos celulares, para o app não crescer à toa.
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
 
     // Chave fixa das versões publicadas, vinda do ambiente (docs/assinatura-apk.md).
@@ -86,6 +88,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(project(":visao"))
     implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.mlkit.text.recognition)
 
     testImplementation(libs.junit4)
     testImplementation(libs.robolectric)

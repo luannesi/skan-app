@@ -3,6 +3,7 @@ package br.luan.scancam
 import android.content.Context
 import androidx.compose.foundation.layout.size
 import br.luan.scancam.visao.Pdf
+import br.luan.scancam.visao.Texto
 import java.io.File
 import java.io.IOException
 import java.text.Normalizer
@@ -59,9 +60,10 @@ object Exportar {
         val versao = biblioteca.versaoParaSair(doc)
         if (pdf) {
             val paginas =
-                prontas.map {
-                    val (w, h) = Fotos.medida(it)
-                    Pdf.Pagina(it, w, h)
+                d.paginas.zip(prontas) { p, pronta ->
+                    val (w, h) = Fotos.medida(pronta)
+                    val texto = biblioteca.texto(doc, p).takeIf { it.exists() }?.let { Texto.ler(it.readText()) }
+                    Pdf.Pagina(pronta, w, h, texto)
                 }
             val f = File(destino, nome(d, versao, "pdf"))
             f.outputStream().use { Pdf.escrever(it, paginas, d.titulo) }

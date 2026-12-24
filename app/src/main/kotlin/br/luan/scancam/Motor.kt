@@ -8,20 +8,26 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import br.luan.scancam.visao.Filtros
 import br.luan.scancam.visao.Geometria
+import br.luan.scancam.visao.Texto
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import java.io.IOException
 import java.util.UUID
+import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeoutException
 import kotlin.math.max
 import kotlin.math.min
 
@@ -39,6 +45,71 @@ class Motor private constructor(private val contexto: Context) {
 
     /** Muda a cada página preparada: hora de as telas conferirem os arquivos de novo. */
     val prontas: StateFlow<Int> = contagem.asStateFlow()
+
+    // Ler o texto demora, e ninguém está esperando por ele: fica em outra fila, que dá a vez ao preparo das páginas.
+    private val leitura =
+        CoroutineScope(SupervisorJob() + Executors.newSingleThreadExecutor { Thread(it, "leitura") }.asCoroutineDispatcher())
+    private val lidos = MutableStateFlow(emptyMap<String, String>())
+
+    /** Texto das páginas já lidas. Vazio: a página não tem texto. */
+    val textos: StateFlow<Map<String, String>> = lidos.asStateFlow()
+
+    /** Texto do documento inteiro, ou nulo enquanto falta ler alguma página. */
+    fun textoDo(d: Doc, textos: Map<String, String> = lidos.value): String? {
+        val paginas = d.paginas.filterNot { it.erro }.map { textos[chave(it)] ?: return null }
+        return paginas.filter { it.isNotBlank() }.joinToString("\n\n")
+    }
+
+    fun chave(p: Pagina) = "${p.id}_${p.versao}"
+
+    fun lerFaltantes(doc: String): Job =
+        leitura.launch {
+            for (p in biblioteca.doc(doc)?.paginas.orEmpty()) {
+                if (p.erro || chave(p) in lidos.value || !biblioteca.pronta(doc, p).exists()) continue
+                while (synchronized(pendentes) { pendentes.isNotEmpty() }) delay(200)
+                try {
+                    lerPagina(doc, p)
+                } catch (e: IOException) {
+                    naoLeu(e)
+                } catch (e: OutOfMemoryError) {
+                    naoLeu(e)
+                } catch (e: ExecutionException) {
+                    naoLeu(e)
+                } catch (e: TimeoutException) {
+                    naoLeu(e)
+                } catch (e: RuntimeException) {
+                    naoLeu(e)
+                }
+            }
+        }
+
+    /** Fica para a próxima vez que o app abrir. */
+    private fun naoLeu(e: Throwable) = Log.w("Skan", "texto da página", e)
+
+    private fun lerPagina(doc: String, p: Pagina) {
+        val gravado = biblioteca.texto(doc, p)
+        if (!gravado.exists()) {
+            val b = Fotos.abrir(biblioteca.pronta(doc, p), LADO_LEITURA)
+            val texto =
+                try {
+                    Leitor.ler(b)
+                } finally {
+                    b.recycle()
+                }
+            val novo = File(gravado.path + ".tmp")
+            novo.writeText(texto.gravar())
+            if (!novo.renameTo(gravado)) throw IOException("renomear")
+        }
+        val texto = Texto.ler(gravado.readText()).corrido
+        lidos.update { it + (chave(p) to texto) }
+    }
+
+    /** Espera o texto das páginas, para o PDF já sair pesquisável. Se demorar demais, sai sem ele. */
+    suspend fun esperarTexto(doc: String) {
+        naFila {}
+        val lendo = lerFaltantes(doc)
+        withTimeoutOrNull(ESPERA_LEITURA) { lendo.join() }
+    }
 
     val pastaVarios: File get() = File(contexto.cacheDir, "varios").apply { mkdirs() }
 
@@ -60,6 +131,7 @@ class Motor private constructor(private val contexto: Context) {
                 falhou(doc, pag, e)
             }
             contagem.update { it + 1 }
+            lerFaltantes(doc)
         }
     }
 
@@ -72,6 +144,7 @@ class Motor private constructor(private val contexto: Context) {
         for (p in biblioteca.doc(doc)?.paginas.orEmpty()) {
             if (!p.erro && !biblioteca.pronta(doc, p).exists()) pedir(doc, p.id)
         }
+        lerFaltantes(doc)
     }
 
     private fun preparar(doc: String, pag: String) {
@@ -252,6 +325,10 @@ class Motor private constructor(private val contexto: Context) {
         }
 
     companion object {
+        /** Letra miúda em uma folha A4 ainda fica com uns 16 pontos de altura, o mínimo que o reconhecedor pede. */
+        private const val LADO_LEITURA = 2600
+        private const val ESPERA_LEITURA = 30_000L
+
         @Volatile private var unico: Motor? = null
 
         fun de(contexto: Context): Motor =

@@ -51,6 +51,7 @@ import br.luan.familia.ThinDivider
 import br.luan.familia.ZenFocus
 import br.luan.familia.ZenHome
 import br.luan.familia.dayLabel
+import br.luan.familia.excerpt
 import br.luan.scancam.Biblioteca
 import br.luan.scancam.Doc
 import br.luan.scancam.Filtro
@@ -67,8 +68,9 @@ fun ListaScreen(modelo: Modelo, onAbrir: (Rota) -> Unit) {
     val ui by modelo.ui.collectAsStateWithLifecycle()
     val docs by modelo.biblioteca.docs.collectAsStateWithLifecycle()
     val prontas by modelo.motor.prontas.collectAsStateWithLifecycle()
+    val lidos by modelo.motor.textos.collectAsStateWithLifecycle()
     val todos = remember(docs) { modelo.biblioteca.lista().filterNot { it.vazio } }
-    val visiveis = remember(todos, ui.termo, ui.filtro) { filtrar(todos, ui.termo, ui.filtro) }
+    val visiveis = remember(todos, ui.termo, ui.filtro, lidos) { filtrar(todos, ui.termo, ui.filtro) { textoLido(modelo, it, lidos) } }
     var importando by rememberSaveable { mutableStateOf(false) }
     var comMenu by rememberSaveable { mutableStateOf<String?>(null) }
     val abrirDoc = { id: String -> onAbrir(Rota(Tela.DOCUMENTO, id)) }
@@ -84,7 +86,7 @@ fun ListaScreen(modelo: Modelo, onAbrir: (Rota) -> Unit) {
                     if (todos.isEmpty()) {
                         EmptyState("Nenhum documento ainda", "Digitalize uma folha ou fotografe vários itens de uma vez sobre a mesa.")
                     } else {
-                        EmptyState("Nada encontrado", "Tente outro nome ou tire os filtros.")
+                        EmptyState("Nada encontrado", "Tente outra palavra ou tire os filtros.")
                     }
                 }
             }
@@ -92,7 +94,14 @@ fun ListaScreen(modelo: Modelo, onAbrir: (Rota) -> Unit) {
                 val dia = dayLabel(d.criado)
                 val primeiro = i == 0 || dayLabel(visiveis[i - 1].criado) != dia
                 if (primeiro) SectionLabel(dia) else ThinDivider(Modifier.padding(horizontal = Space.screen))
-                Linha(modelo, d, prontas, { abrirDoc(d.id) }, { comMenu = d.id })
+                // Na busca, mostra onde a palavra aparece, se não for no nome.
+                val achado =
+                    if (ui.termo.isBlank() || filtrar(listOf(d), ui.termo, Filtro.Todos).isNotEmpty()) {
+                        null
+                    } else {
+                        excerpt(textoLido(modelo, d, lidos), ui.termo)
+                    }
+                Linha(modelo, d, prontas, achado, { abrirDoc(d.id) }, { comMenu = d.id })
             }
         }
     }
@@ -195,7 +204,7 @@ private fun Filtros(docs: List<Doc>, atual: Filtro, onMudar: (Filtro) -> Unit) {
 }
 
 @Composable
-private fun Linha(modelo: Modelo, d: Doc, prontas: Int, onAbrir: () -> Unit, onMenu: () -> Unit) {
+private fun Linha(modelo: Modelo, d: Doc, prontas: Int, achado: String?, onAbrir: () -> Unit, onMenu: () -> Unit) {
     val capa by imagem(modelo.biblioteca.pronta(d.id, d.paginas.first()), 200, prontas)
     Row(
         Modifier
@@ -223,10 +232,23 @@ private fun Linha(modelo: Modelo, d: Doc, prontas: Int, onAbrir: () -> Unit, onM
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+            if (achado != null) {
+                Text(
+                    achado,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Familia.tokens.text2,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
         if (d.favorito) LineIcon(AppIcons.Star, "Favorito", Modifier.padding(start = Space.s))
     }
 }
+
+/** O que já foi lido do documento, mesmo que falte alguma página. */
+private fun textoLido(modelo: Modelo, d: Doc, lidos: Map<String, String>) =
+    d.paginas.mapNotNull { lidos[modelo.motor.chave(it)] }.joinToString("\n\n")
 
 /** Escolhe imagens da galeria: cada uma vira uma página ou é uma mesa com vários itens. */
 @Composable

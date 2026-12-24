@@ -7,6 +7,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import br.luan.familia.AppMode
 import br.luan.familia.ThemeMode
+import br.luan.familia.plainText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -18,8 +19,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
-import java.text.Normalizer
-import java.util.Locale
 
 /** Filtro da lista: todos, favoritos ou uma pasta. */
 sealed interface Filtro {
@@ -238,6 +237,7 @@ class Modelo(app: Application) : AndroidViewModel(app) {
         motor.pedirFaltantes(doc)
         val app = getApplication<Application>()
         return try {
+            if (pdf) motor.esperarTexto(doc)
             motor.naFila { Exportar.gerar(app, doc, pdf, Exportar.novaPasta(app)) }
         } catch (_: IOException) {
             avisar("Não consegui gerar o arquivo. Verifique o espaço livre e tente de novo.")
@@ -264,23 +264,20 @@ class Modelo(app: Application) : AndroidViewModel(app) {
     }
 }
 
-private val ACENTOS = Regex("\\p{M}")
 private val ESPACOS = Regex("\\s+")
 
-private fun simples(s: String) = Normalizer.normalize(s, Normalizer.Form.NFD).replace(ACENTOS, "").lowercase(Locale.ROOT)
-
-/** Documentos que combinam com a busca e o filtro. Acentos e maiúsculas não fazem diferença. */
-internal fun filtrar(docs: List<Doc>, termo: String, filtro: Filtro): List<Doc> {
-    val palavras = simples(termo).split(ESPACOS).filter { it.isNotEmpty() }
+/** Documentos que combinam com a busca e o filtro, também pelo que está escrito neles. Acentos e maiúsculas não fazem diferença. */
+internal fun filtrar(docs: List<Doc>, termo: String, filtro: Filtro, texto: (Doc) -> String = { "" }): List<Doc> {
+    val palavras = plainText(termo).split(ESPACOS).filter { it.isNotEmpty() }
     return docs.filter { d ->
-        val texto = simples("${d.titulo} ${d.grupo} ${d.etiquetas}")
+        val tudo = if (palavras.isEmpty()) "" else plainText("${d.titulo} ${d.grupo} ${d.etiquetas} ${texto(d)}")
         val noFiltro =
             when (filtro) {
                 Filtro.Todos -> true
                 Filtro.Favoritos -> d.favorito
                 is Filtro.Pasta -> d.grupo.equals(filtro.nome, ignoreCase = true)
             }
-        noFiltro && palavras.all { it in texto }
+        noFiltro && palavras.all { it in tudo }
     }
 }
 
@@ -289,4 +286,4 @@ internal fun pastas(docs: Collection<Doc>): List<String> =
         .map { it.grupo }
         .filter { it.isNotEmpty() }
         .distinctBy { it.lowercase() }
-        .sortedBy(::simples)
+        .sortedBy(::plainText)

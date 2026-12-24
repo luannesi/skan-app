@@ -17,6 +17,8 @@ import androidx.compose.ui.test.printToString
 import br.luan.familia.AppMode
 import br.luan.familia.ThemeMode
 import br.luan.scancam.visao.Filtros
+import br.luan.scancam.visao.Palavra
+import br.luan.scancam.visao.Texto
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -34,6 +36,14 @@ import java.io.File
 @Config(sdk = [34], qualifiers = "w393dp-h851dp-xhdpi")
 class TelasTest {
     @get:Rule val compose = createAndroidComposeRule<Main>()
+
+    init {
+        // O reconhecedor do Android não existe nos testes: responde sempre o mesmo contrato.
+        Leitor.ler = {
+            val y = .2f
+            Texto(listOf(listOf(listOf(Palavra("Locação", .1f, y, .3f, y, .02f), Palavra("residencial", .32f, y, .6f, y, .02f)))))
+        }
+    }
 
     private val modelo get() = androidx.lifecycle.ViewModelProvider(compose.activity)[Modelo::class.java]
 
@@ -102,6 +112,13 @@ class TelasTest {
         foto("3_pro_escuro")
         compose.runOnUiThread { modelo.tema(ThemeMode.LIGHT) }
 
+        // O texto das páginas é lido sozinho, e a busca acha o que está escrito, sem diferenciar acento.
+        esperar("texto lido") { modelo.motor.textoDo(b.doc(doc)!!) == List(3) { "Locação residencial" }.joinToString("\n\n") }
+        modelo.buscar("locacao")
+        esperar("achou pelo texto") { textos("Contrato de aluguel") == 1 && textos("Nada encontrado") == 0 }
+        foto("10_busca_no_texto")
+        modelo.buscar("")
+
         compose.onNodeWithText("Contrato de aluguel").performClick()
         esperar("documento") { icones("Página 3") == 1 }
         foto("5_documento")
@@ -129,6 +146,11 @@ class TelasTest {
         val pdf = runBlocking { modelo.exportar(doc, pdf = true) }!!.single()
         assertTrue(pdf.name, Regex("\\d{4}-\\d{2}-\\d{2}_contrato-de-aluguel_v01\\.pdf").matches(pdf.name))
         assertTrue(pdf.length() > 100_000)
+        assertTrue("PDF pesquisável, já com o texto da versão nova", "<4C6F6361E7E36F20>" in pdf.readText(Charsets.ISO_8859_1))
+        compose.onNodeWithContentDescription("Texto da página").performClick()
+        esperar("texto da página") { textos("Locação residencial") == 1 && textos("Copiar") == 1 }
+        foto("11_texto_da_pagina")
+        compose.onNodeWithText("Fechar").performClick()
 
         compose.onNodeWithContentDescription("Excluir a página").performClick()
         esperar("desfazer") { textos("Desfazer") == 1 && b.doc(doc)!!.paginas.size == 2 }

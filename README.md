@@ -8,6 +8,7 @@ Digitaliza documentos com a câmera e guarda tudo no celular. App Android em Kot
 - **Vários itens:** uma foto da mesa com várias folhas ou fotografias vira uma imagem por item. Dá para fotografar várias mesas seguidas e revisar tudo no fim.
 - **Sem reflexo:** junta quantas fotos você quiser da mesma folha, tiradas de ângulos um pouco diferentes, em uma página sem brilho.
 - Corrige a perspectiva, tira as sombras e aplica filtro de cor, cinza ou preto e branco.
+- **Lê o texto das páginas** no próprio celular: a busca acha o que está escrito, dá para copiar, e o PDF sai pesquisável.
 - Compartilha em PDF ou JPG.
 - Copia para uma pasta sua do Google Drive, se você ligar.
 
