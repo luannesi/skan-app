@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Skan</string>
+    <string name="digitalizar">Digitalizar</string>
+    <string name="desc_widget">Abre a câmera pronta para digitalizar uma folha</string>
+</resources>

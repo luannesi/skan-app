@@ -2,6 +2,49 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [0.6.0] - 2026-12-24
+
+### Adicionado
+- **Texto dos documentos:** cada página é lida no próprio celular, sem internet. Os documentos que já existiam são lidos aos poucos.
+- A busca acha o que está escrito nas páginas e mostra o trecho.
+- O PDF permite buscar e copiar o texto em qualquer leitor.
+- Ver e copiar o texto de uma página ou do documento inteiro, no Minimal e no Pro.
+
+## [0.5.0] - 2026-12-23
+
+### Adicionado
+- Widget **Digitalizar**: um toque abre direto a câmera.
+- Com **Sem reflexo** ligado, escolher imagens da galeria pela câmera também junta as fotos.
+
+### Alterado
+- A tela inicial tem o mesmo desenho em todos os apps da família: busca no topo, lista no meio e dois botões no fim ([ADR 0004](docs/adr/familia/0004-tres-modos-de-uso.md)).
+- Importar da galeria pela tela inicial fica no Pro. No Minimal, o botão continua na câmera.
+- Pro: o filtro Favoritos aparece sempre.
+
+## [0.4.0] - 2026-12-23
+
+### Adicionado
+- **Sem reflexo:** tire quantas fotos quiser da mesma folha, mudando um pouco o ângulo, e o app junta tudo em uma página sem brilho. Funciona pela câmera e com imagens da galeria, no Minimal e no Pro.
+
+### Alterado
+- Modos com nomes novos: **Zen**, **Minimal** e **Pro**. Cada um tem agora uma estrutura própria, igual em todos os apps da família ([ADR 0004](docs/adr/familia/0004-tres-modos-de-uso.md)).
+- Zen: o último documento em foco e o botão de digitalizar.
+- PDF, JPG e cópia no Drive saem com nome no padrão do guia: `2026-12-23_contrato-de-locacao_v01.pdf`. A versão sobe quando as páginas mudam.
+- Arquivos do repositório renomeados pelo guia de nomenclatura, com conferência na CI ([ADR 0012](docs/adr/familia/0012-especificacoes-e-nomes.md)).
+
+## [0.3.0] - 2026-12-23
+
+### Adicionado
+- Três modos de uso: **Ultra minimalista**, **Minimalista** e **Avançado**.
+- Em "Vários itens", dá para fotografar várias mesas seguidas e revisar todas no fim.
+- Tema claro ou escuro escolhido no app, além do tema do sistema.
+
+### Alterado
+- Reescrito em Kotlin e Jetpack Compose. Documentos, ajustes e cópia no Drive continuam os mesmos.
+- Mesma base dos outros apps da família: tema, componentes, ícones Lucide em linha e tela **Ajustes** ([ADRs](docs/adr/familia/README.md)).
+- Ícone novo do app.
+- Quem já usava o app começa no modo Avançado, com tudo o que tinha.
+
 ## [0.2.1] - 2026-12-22
 
 ### Alterado
