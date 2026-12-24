@@ -20,8 +20,8 @@ android {
         applicationId = "br.luan.scancam"
         minSdk = 30
         targetSdk = 36
-        versionCode = 9
-        versionName = "0.7.1"
+        versionCode = 10
+        versionName = "0.7.2"
         // O reconhecedor de texto traz código nativo: só o dos celulares, para o app não crescer à toa.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }

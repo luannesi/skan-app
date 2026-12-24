@@ -2,6 +2,11 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [0.7.2] - 2026-12-24
+
+### Alterado
+- Novo símbolo do widget: `scan-line`.
+
 ## [0.7.1] - 2026-12-24
 
 ### Corrigido
