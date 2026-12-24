@@ -118,6 +118,13 @@ fun SkanApp(modelo: Modelo) {
         // Na câmera ou na revisão, a pessoa já está digitalizando: não perde o que fotografou.
         if (pilha.atual.tela != Tela.CAMERA && pilha.atual.tela != Tela.REVISAO) pilha.abrir(Rota(Tela.CAMERA))
     }
+    val recebidas by modelo.recebidas.collectAsStateWithLifecycle()
+    LaunchedEffect(recebidas) {
+        if (recebidas.isEmpty()) return@LaunchedEffect
+        val imagens = recebidas
+        modelo.receber(emptyList())
+        modelo.importar(imagens, null) { pilha.abrir(Rota(Tela.DOCUMENTO, it)) }
+    }
     Box(Modifier.fillMaxSize()) {
         guardado.SaveableStateProvider(pilha.chave) {
             when (rota.tela) {

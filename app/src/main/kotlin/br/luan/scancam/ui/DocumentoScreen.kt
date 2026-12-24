@@ -1,9 +1,6 @@
 package br.luan.scancam.ui
 
-import android.content.ActivityNotFoundException
-import android.content.ClipData
 import android.content.Context
-import android.content.Intent
 import android.net.Uri
 import android.print.PrintManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -67,6 +64,7 @@ import br.luan.familia.Familia
 import br.luan.familia.IconAction
 import br.luan.familia.PrimaryButton
 import br.luan.familia.SecondaryButton
+import br.luan.familia.SendTo
 import br.luan.familia.Space
 import br.luan.scancam.Doc
 import br.luan.scancam.Exportar
@@ -111,7 +109,17 @@ fun DocumentoScreen(modelo: Modelo, doc: String, onAbrir: (Rota) -> Unit, onVolt
         rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { destino ->
             if (destino != null) exportar(pdf = true) { modelo.salvarEm(destino, it.first()) }
         }
-    val compartilharPdf = { exportar(pdf = true) { contexto.compartilhar(it, "application/pdf") } }
+    // Arquivos prontos para enviar e o tipo deles.
+    var enviando by remember { mutableStateOf<Pair<List<Uri>, String>?>(null) }
+
+    fun compartilhar(pdf: Boolean) =
+        exportar(pdf) { arquivos ->
+            enviando = arquivos.map { Provedor.uri(contexto, it) } to if (pdf) "application/pdf" else "image/jpeg"
+        }
+    val compartilharPdf = { compartilhar(pdf = true) }
+    enviando?.let { (arquivos, tipo) ->
+        SendTo(modelo.motor.textoDo(d), subject = d.titulo, files = arquivos, type = tipo) { enviando = null }
+    }
 
     Column(Modifier.fillMaxSize()) {
         AppTopBar(d.titulo, onBack = onVoltar) { IconAction(AppIcons.EllipsisVertical, "Opções", { aberta = Aberta.OPCOES }) }
@@ -166,7 +174,7 @@ fun DocumentoScreen(modelo: Modelo, doc: String, onAbrir: (Rota) -> Unit, onVolt
             Janela("Compartilhar", fechar) {
                 ActionRow("PDF", compartilharPdf, icon = AppIcons.FileText, inset = 0.dp, summary = "Dá para buscar e copiar o texto")
                 ActionRow(if (d.paginas.size == 1) "Imagem JPG" else "Imagens JPG", {
-                    exportar(pdf = false) { contexto.compartilhar(it, "image/jpeg") }
+                    compartilhar(pdf = false)
                 }, icon = AppIcons.Image, inset = 0.dp)
                 if (ui.modo.isFull) {
                     ActionRow("Salvar PDF no celular", {
@@ -345,24 +353,6 @@ private fun Organizar(d: Doc, pastas: List<String>, onFechar: () -> Unit, onSalv
             }
             Campo("Etiquetas", etiquetas, { etiquetas = it }, Modifier.padding(top = Space.s), dica = "Separe por vírgulas")
         }
-    }
-}
-
-private fun Context.compartilhar(arquivos: List<File>, tipo: String) {
-    val uris = ArrayList<Uri>(arquivos.map { Provedor.uri(this, it) })
-    val i =
-        if (uris.size == 1) {
-            Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_STREAM, uris[0])
-        } else {
-            Intent(Intent.ACTION_SEND_MULTIPLE).putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
-        }
-    i.type = tipo
-    i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    i.clipData = ClipData.newRawUri("", uris[0]).apply { uris.drop(1).forEach { addItem(ClipData.Item(it)) } }
-    try {
-        startActivity(Intent.createChooser(i, null))
-    } catch (e: ActivityNotFoundException) {
-        android.util.Log.w("Skan", "compartilhar", e)
     }
 }
 

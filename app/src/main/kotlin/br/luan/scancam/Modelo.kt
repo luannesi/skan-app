@@ -106,6 +106,15 @@ class Modelo(app: Application) : AndroidViewModel(app) {
         estado.update { it.copy(juntos = sim) }
     }
 
+    private val chegaram = MutableStateFlow<List<Uri>>(emptyList())
+
+    /** Imagens mandadas por outro app, que viram um documento novo. */
+    val recebidas: StateFlow<List<Uri>> = chegaram.asStateFlow()
+
+    fun receber(uris: List<Uri>) {
+        chegaram.value = uris
+    }
+
     private val camera = MutableStateFlow(false)
 
     /** Verdadeiro quando o widget pediu a câmera e ela ainda não abriu. */

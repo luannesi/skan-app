@@ -1,6 +1,7 @@
 package br.luan.scancam
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.view.KeyEvent
 import androidx.activity.ComponentActivity
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.core.content.IntentCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import br.luan.familia.Familia
 import br.luan.familia.FamiliaTheme
@@ -42,7 +44,13 @@ class Main : ComponentActivity() {
     }
 
     private fun lerPedido(pedido: Intent?) {
-        if (pedido?.action == DIGITALIZAR) modelo.pedirCamera(true)
+        when (pedido?.action) {
+            DIGITALIZAR -> modelo.pedirCamera(true)
+            Intent.ACTION_SEND ->
+                modelo.receber(listOfNotNull(IntentCompat.getParcelableExtra(pedido, Intent.EXTRA_STREAM, Uri::class.java)))
+            Intent.ACTION_SEND_MULTIPLE ->
+                modelo.receber(IntentCompat.getParcelableArrayListExtra(pedido, Intent.EXTRA_STREAM, Uri::class.java).orEmpty())
+        }
     }
 
     override fun onResume() {
