@@ -2,6 +2,12 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [0.7.0] - 2026-12-24
+
+### Adicionado
+- **Enviar para:** compartilhar mostra primeiro os apps da família instalados. O texto reconhecido vai para os que não abrem PDF nem imagem.
+- Imagens mandadas por outro app viram um documento.
+
 ## [0.6.0] - 2026-12-24
 
 ### Adicionado

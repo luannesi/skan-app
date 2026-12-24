@@ -1,8 +1,10 @@
 package br.luan.scancam
 
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.net.Uri
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -14,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.printToString
+import androidx.test.platform.app.InstrumentationRegistry
 import br.luan.familia.AppMode
 import br.luan.familia.ThemeMode
 import br.luan.scancam.visao.Filtros
@@ -112,6 +115,17 @@ class TelasTest {
         esperar("filtros") { textos("Favoritos") == 1 }
         foto("3_pro_escuro")
         compose.runOnUiThread { modelo.tema(ThemeMode.LIGHT) }
+
+        // Uma imagem mandada por outro app vira um documento, que já abre.
+        val antes = b.lista().size
+        val imagem = File(compose.activity.cacheDir, "recebida.jpg").apply { writeBytes(recurso("folha-teste.jpg")) }
+        val envio = Intent(Intent.ACTION_SEND).setType("image/jpeg").putExtra(Intent.EXTRA_STREAM, Uri.fromFile(imagem))
+        compose.runOnUiThread { InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(compose.activity, envio) }
+        esperar("documento recebido") { b.lista().size == antes + 1 && icones("Página 1") == 1 }
+        voltar()
+        val recebido = b.lista().first { d -> d.id != doc && d.paginas.size == 1 && d.criado == b.lista().maxOf { it.criado } }
+        esperar("página recebida") { prontas(recebido.id) }
+        b.apagar(recebido.id)
 
         // O texto das páginas é lido sozinho, e a busca acha o que está escrito, sem diferenciar acento.
         esperar("texto lido") { modelo.motor.textoDo(b.doc(doc)!!) == List(3) { "Locação residencial" }.joinToString("\n\n") }
