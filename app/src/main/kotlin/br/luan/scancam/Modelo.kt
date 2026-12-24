@@ -46,6 +46,7 @@ class Modelo(app: Application) : AndroidViewModel(app) {
     val biblioteca = Biblioteca.de(app)
     val motor = Motor.de(app)
     val nuvem = Nuvem.de(app)
+    val copia = CopiaGitHub.de(app)
     private val ajustes = Ajustes(app)
 
     private val estado = MutableStateFlow(Ui(ajustes.modo, ajustes.tema, ajustes.automatico, ajustes.juntos))
@@ -73,10 +74,15 @@ class Modelo(app: Application) : AndroidViewModel(app) {
 
     fun aoAbrir() {
         biblioteca.lista().forEach { motor.pedirFaltantes(it.id) }
-        nuvem.agendar()
+        agendarCopias()
     }
 
-    fun aoSair() = nuvem.agendar()
+    fun aoSair() = agendarCopias()
+
+    fun agendarCopias() {
+        nuvem.agendar()
+        copia.copia.schedule()
+    }
 
     // Ajustes
     fun modo(m: AppMode) {
