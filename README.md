@@ -32,7 +32,7 @@ O widget **Digitalizar** funciona em todos os modos.
 
 1. Modela a cor da mesa, com variação suave de luz, a partir da borda da foto.
 2. Separa as manchas que diferem da mesa ou têm contorno mais forte que a textura dela, em três leituras.
-3. Ajusta um quadrilátero a cada mancha e confere se os lados têm borda real; itens encostados são divididos um a um.
+3. Ajusta um quadrilátero a cada mancha e confere se os lados têm borda real; itens encostados são cortados nas emendas, as bordas ou vãos que atravessam o bloco de ponta a ponta.
 4. Descarta repetidos e numera em ordem de leitura.
 5. Cada item vira um original próprio, com 5% de folga para reajuste. Fotografias ficam sem filtro; papel recebe o de cor.
 

@@ -4,11 +4,12 @@ Atualizado em 24/12/2026. Todo pull request atualiza este arquivo.
 
 | | |
 |---|---|
-| Versão no código | 0.7.0 |
+| Versão no código | 0.7.1 |
 | Situação | Versões anteriores na `main`; esta em revisão |
 
 ## Pendências
 
+- [ ] Conferir vários itens encostados em fotos reais
 - [ ] Testar receber imagens de outros apps
 - [ ] Conferir a câmera no celular: prévia, foto automática, luz e botões de volume
 - [ ] Conferir a leitura de texto em documentos reais e a busca no PDF

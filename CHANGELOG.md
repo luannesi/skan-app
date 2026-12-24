@@ -2,6 +2,11 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [0.7.1] - 2026-12-24
+
+### Corrigido
+- **Vários itens:** fotos e folhas próximas ou encostadas agora são separadas, também quando são muitas. Antes, viravam um bloco só ou ficavam de fora.
+
 ## [0.7.0] - 2026-12-24
 
 ### Adicionado
