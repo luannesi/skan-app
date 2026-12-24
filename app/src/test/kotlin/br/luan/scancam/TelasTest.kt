@@ -129,6 +129,13 @@ class TelasTest {
 
         // O texto das páginas é lido sozinho, e a busca acha o que está escrito, sem diferenciar acento.
         esperar("texto lido") { modelo.motor.textoDo(b.doc(doc)!!) == List(3) { "Locação residencial" }.joinToString("\n\n") }
+        // A cópia no GitHub leva o PDF pesquisável, com nome pelo guia, e um índice.
+        val copia = modelo.copia.itens()
+        val item = copia.first { it.id == doc }
+        assertTrue(item.path, item.path.matches(Regex("documentos/\\d{4}-\\d\\d-\\d\\d_contrato-de-aluguel_.{8}\\.pdf")))
+        val enviado = File(compose.activity.cacheDir, "copia.pdf").also(item.write)
+        assertTrue("<4C6F6361E7E36F20>" in enviado.readText(Charsets.ISO_8859_1))
+        assertEquals("indice-documentos.json", copia.last().path)
         modelo.buscar("locacao")
         esperar("achou pelo texto") { textos("Contrato de aluguel") == 1 && textos("Nada encontrado") == 0 }
         foto("10_busca_no_texto")

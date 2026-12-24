@@ -34,12 +34,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import br.luan.familia.Familia
 import br.luan.familia.FamiliaTheme
 import br.luan.familia.QuietButton
+import br.luan.familia.RepoCopyPage
 import br.luan.familia.Size
 import br.luan.familia.Space
 import br.luan.scancam.Aviso
 import br.luan.scancam.Modelo
 
-enum class Tela { LISTA, CAMERA, REVISAO, DOCUMENTO, PAGINA, RECORTE, AJUSTES, DRIVE, LIXEIRA }
+enum class Tela { LISTA, CAMERA, REVISAO, DOCUMENTO, PAGINA, RECORTE, AJUSTES, DRIVE, GITHUB, LIXEIRA }
 
 /** Uma tela aberta. [fotos] são as mesas a revisar; [varios] abre a câmera para mais de um item por foto. */
 data class Rota(
@@ -139,6 +140,14 @@ fun SkanApp(modelo: Modelo) {
                 Tela.RECORTE -> RecorteScreen(modelo, rota.doc.orEmpty(), rota.pag.orEmpty(), voltar)
                 Tela.AJUSTES -> AjustesScreen(modelo, pilha::abrir, voltar)
                 Tela.DRIVE -> DriveScreen(modelo, voltar)
+                Tela.GITHUB ->
+                    RepoCopyPage(
+                        copy = modelo.copia.copia,
+                        name = "skan-data",
+                        what = "Cada documento vai como PDF, ou JPG se for uma foto, para um repositório privado seu.",
+                        onBack = voltar,
+                        copyNow = { modelo.copia.enviar() },
+                    )
                 Tela.LIXEIRA -> LixeiraScreen(modelo, voltar)
             }
         }

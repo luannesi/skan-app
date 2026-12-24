@@ -51,13 +51,14 @@ object Exportar {
 
     fun novaPasta(contexto: Context) = File(Provedor.pasta(contexto), UUID.randomUUID().toString()).apply { mkdirs() }
 
-    fun gerar(contexto: Context, doc: String, pdf: Boolean, destino: File): List<File> {
+    /** Com [avulso], o nome não importa, e a saída não conta como uma versão do documento. */
+    fun gerar(contexto: Context, doc: String, pdf: Boolean, destino: File, avulso: Boolean = false): List<File> {
         val biblioteca = Biblioteca.de(contexto)
         val d = biblioteca.doc(doc) ?: throw IOException("documento não existe")
         if (d.paginas.isEmpty()) throw IOException("sem páginas")
         val prontas = d.paginas.map { biblioteca.pronta(doc, it) }
         if (prontas.any { !it.exists() }) throw IOException("página não preparada")
-        val versao = biblioteca.versaoParaSair(doc)
+        val versao = if (avulso) 1 else biblioteca.versaoParaSair(doc)
         if (pdf) {
             val paginas =
                 d.paginas.zip(prontas) { p, pronta ->

@@ -2,6 +2,16 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [0.8.1] - 2026-12-24
+
+### Alterado
+- Nome sugerido para o repositório de dados: `skan-data`.
+
+## [0.8.0] - 2026-12-24
+
+### Adicionado
+- **Cópia no GitHub**, desligada por padrão: os documentos vão como PDF ou JPG para um repositório privado seu.
+
 ## [0.7.2] - 2026-12-24
 
 ### Alterado

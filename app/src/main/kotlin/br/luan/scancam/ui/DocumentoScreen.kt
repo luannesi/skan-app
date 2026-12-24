@@ -90,7 +90,7 @@ fun DocumentoScreen(modelo: Modelo, doc: String, onAbrir: (Rota) -> Unit, onVolt
     var gerando by remember { mutableStateOf(false) }
     val escopo = rememberCoroutineScope()
     LaunchedEffect(doc) { modelo.motor.pedirFaltantes(doc) }
-    DisposableEffect(doc) { onDispose { modelo.nuvem.agendar() } }
+    DisposableEffect(doc) { onDispose { modelo.agendarCopias() } }
     if (d == null) {
         LaunchedEffect(Unit) { onVoltar() }
         return

@@ -24,6 +24,7 @@ import br.luan.familia.SectionLabel
 import br.luan.familia.SettingsNote
 import br.luan.familia.SettingsPage
 import br.luan.familia.ThemeSection
+import br.luan.familia.summary
 import br.luan.scancam.Biblioteca
 import br.luan.scancam.Doc
 import br.luan.scancam.Modelo
@@ -46,6 +47,11 @@ fun AjustesScreen(modelo: Modelo, onAbrir: (Rota) -> Unit, onVoltar: () -> Unit)
                 icon = AppIcons.Cloud,
             )
         }
+        val copia by modelo.copia.copia.state
+            .collectAsStateWithLifecycle()
+        if (!ui.modo.isUltra || copia.connected) {
+            ActionRow("Cópia no GitHub", { onAbrir(Rota(Tela.GITHUB)) }, summary = copia.summary, icon = AppIcons.Cloud)
+        }
         val n = docs.values.count { it.lixo > 0 }
         ActionRow(
             "Lixeira",
@@ -54,7 +60,9 @@ fun AjustesScreen(modelo: Modelo, onAbrir: (Rota) -> Unit, onVoltar: () -> Unit)
             icon = AppIcons.Trash2,
         )
         SectionLabel("Privacidade")
-        SettingsNote("Os documentos ficam só neste celular. Nada sai daqui sem você compartilhar ou ligar a cópia no Google Drive.")
+        SettingsNote(
+            "Os documentos ficam só neste celular. Nada sai daqui sem você compartilhar ou ligar uma cópia, no GitHub ou no Google Drive.",
+        )
     }
 }
 

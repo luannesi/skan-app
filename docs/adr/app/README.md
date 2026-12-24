@@ -11,3 +11,4 @@ Só deste app. As que valem para todos estão em [docs/adr/familia](../familia/R
 | 0005 | [Várias mesas seguidas, com revisão no fim](0005-varias-mesas-seguidas.md) | Aceita |
 | 0006 | [Várias fotos da mesma folha contra reflexo](0006-varias-fotos-sem-reflexo.md) | Aceita |
 | 0007 | [Texto das páginas](0007-texto-das-paginas.md) | Aceita |
+| 0008 | [Cópia dos documentos no GitHub](0008-copia-no-github.md) | Aceita |
