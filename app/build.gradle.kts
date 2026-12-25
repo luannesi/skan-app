@@ -20,8 +20,8 @@ android {
         applicationId = "br.luan.scancam"
         minSdk = 30
         targetSdk = 36
-        versionCode = 12
-        versionName = "0.8.1"
+        versionCode = 13
+        versionName = "0.8.2"
         // O reconhecedor de texto traz código nativo: só o dos celulares, para o app não crescer à toa.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
@@ -52,7 +52,7 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
-        // Igual à publicada, mas instala ao lado dela, com nome e chave de teste (docs/adr/familia/0008).
+        // Igual à publicada, mas instala ao lado dela, com identificador e chave de teste (docs/adr/familia/0008).
         create("previa") {
             initWith(getByName("release"))
             applicationIdSuffix = ".teste"
