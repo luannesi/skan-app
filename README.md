@@ -1,80 +1,86 @@
 # Skan
 
-Digitaliza documentos com a câmera e guarda tudo no celular. App Android em Kotlin e Jetpack Compose, da mesma família de Klip, Nyte, Lyst e Tawk.
+Scans documents with the camera and keeps everything on the phone. Android app in Kotlin and Jetpack Compose, from the same family as Klip, Nyte, Lyst, and Tawk.
 
-## O que faz
+**[Download the APK](https://github.com/luannesi/skan-app/releases/latest/download/skan.apk)** · [All releases](https://github.com/luannesi/skan-app/releases)
 
-- Acha as bordas da folha ao vivo e fotografa sozinho quando ela está parada, página após página.
-- **Vários itens:** uma foto da mesa com várias folhas ou fotografias vira uma imagem por item. Dá para fotografar várias mesas seguidas e revisar tudo no fim.
-- **Sem reflexo:** junta quantas fotos você quiser da mesma folha, tiradas de ângulos um pouco diferentes, em uma página sem brilho.
-- Corrige a perspectiva, tira as sombras e aplica filtro de cor, cinza ou preto e branco.
-- **Lê o texto das páginas** no próprio celular: a busca acha o que está escrito, dá para copiar, e o PDF sai pesquisável.
-- Compartilha em PDF ou JPG.
-- Copia para uma pasta sua do Google Drive, se você ligar.
+The user interface is in Brazilian Portuguese. Labels are quoted below as they appear in the app, with a translation.
 
-O original é sempre mantido: recorte, giro e filtro podem ser refeitos sem perda.
+## Features
 
-## Modos de uso
+- Finds the edges of the sheet live and takes the photo by itself when the sheet is still, page after page.
+- **Vários itens** (Multiple items): one photo of a table with several sheets or photographs becomes one image per item. You can photograph several tables in a row and review everything at the end.
+- **Sem reflexo** (No glare): combines as many photos of the same sheet as you want, taken from slightly different angles, into one page without glare.
+- Corrects perspective, removes shadows, and applies a color, grayscale, or black-and-white filter.
+- **Reads the text on the pages** on the phone: search finds what is written, you can copy it, and the PDF is searchable.
+- Shares as PDF or JPG.
+- Backs up to your own private GitHub repository or Google Drive folder, if you turn it on.
 
-Instalação nova começa no **Minimal**. A troca fica em Ajustes e não apaga nada.
+The original is always kept: crop, rotation, and filter can be redone without loss.
+
+## Usage modes
+
+New installs start in **Minimal**. Switch modes in **Ajustes** (Settings); switching erases nothing.
 
 | | Zen | Minimal | Pro |
 |---|---|---|---|
-| Tela inicial | O último documento | Busca e documentos por dia | Mais favoritos e pastas |
-| Botões | Digitalizar | Vários itens e Digitalizar | Vários itens e Digitalizar |
-| No topo | Ajustes | Ajustes | Importar da galeria e Ajustes |
-| Câmera | Uma folha por vez | Sem reflexo e galeria | Mais disparo manual |
-| Documento | Recorte e PDF | Filtros de imagem, JPG e ordem das páginas | Etiquetas, impressão, salvar no celular e cópia no Google Drive |
+| Home screen | The latest document | Search and documents by day | Plus favorites and folders |
+| Buttons | Scan | Multiple items and Scan | Multiple items and Scan |
+| Top bar | Settings | Settings | Import from gallery, and Settings |
+| Camera | One sheet at a time | No glare and gallery | Plus manual shutter |
+| Document | Crop and PDF | Image filters, JPG, and page order | Tags, printing, saving to the phone, and Google Drive backup |
 
-O widget **Digitalizar** funciona em todos os modos.
+The **Digitalizar** (Scan) widget works in every mode.
 
-## Vários itens: como funciona
+## Install
 
-1. Modela a cor da mesa, com variação suave de luz, a partir da borda da foto.
-2. Separa as manchas que diferem da mesa ou têm contorno mais forte que a textura dela, em três leituras.
-3. Ajusta um quadrilátero a cada mancha e confere se os lados têm borda real; itens encostados são cortados nas emendas, as bordas ou vãos que atravessam o bloco de ponta a ponta.
-4. Descarta repetidos e numera em ordem de leitura.
-5. Cada item vira um original próprio, com 5% de folga para reajuste. Fotografias ficam sem filtro; papel recebe o de cor.
+Download the APK above, open it on Android, and allow installing from this source.
 
-## Estrutura
+## How multiple items works
 
-| Pasta | Papel |
+1. Models the color of the table, with smooth lighting variation, from the edge of the photo.
+2. Separates the regions that differ from the table or have an outline stronger than its texture, in three passes.
+3. Fits a quadrilateral to each region and checks whether its sides have a real edge; touching items are cut at the seams, the edges or gaps that cross the block from end to end.
+4. Discards duplicates and numbers the items in reading order.
+5. Each item becomes its own original, with a 5% margin for readjustment. Photographs get no filter; paper gets the color filter.
+
+## Structure
+
+| Folder | Role |
 |---|---|
-| `visao` | Detecção de bordas, filtros e PDF, em Kotlin puro. Os testes usam fotos sintéticas com os cantos conhecidos |
-| `app` | Documentos (`Biblioteca`), preparo das páginas (`Motor`, `Fotos`), câmera, cópia no Drive (`Nuvem`) e telas (`ui`) |
-| `familia` | Base comum dos cinco apps: tema, componentes, ícones e Ajustes |
+| `visao` | Edge detection, filters, and PDF, in pure Kotlin. The tests use synthetic photos with known corners |
+| `app` | Documents (`Biblioteca`), page preparation (`Motor`, `Fotos`), camera, Drive backup (`Nuvem`), and screens (`ui`) |
+| `familia` | Shared base of the five apps: theme, components, icons, and Settings |
 
-## Medir a detecção
+## Measuring detection
 
-Os testes conferem uma amostra. Para gerar o conjunto inteiro (60 folhas e 30 mesas, com gabarito):
+The tests check a sample. To generate the full set (60 sheets and 30 tables, with ground truth):
 
 ```bash
 python3 visao/ferramentas/gerar-fotos.py /tmp/fotos
 python3 visao/ferramentas/gerar-mesas.py /tmp/mesas
-node ferramentas/testar-drive.js   # confere o script do Google Drive
+node ferramentas/testar-drive.js   # checks the Google Drive script
 ```
 
-Na última medição: 108 de 120 detecções de folha certas e 142 de 155 itens certos. As falhas são folha escura em mesa escura e cartão da mesma cor da mesa. São imagens simuladas: fotos reais podem dar outro resultado.
+In a measurement on simulated images, 108 of 120 sheet detections and 142 of 155 items were correct. The failures were dark sheets on a dark table and cards of the same color as the table. Real photos may give different results.
 
-## Desenvolvimento
+## Development
 
-JDK 21 e Android SDK. Kotlin e Jetpack Compose, com a mesma base dos outros apps da família.
+JDK 21 and the Android SDK. Kotlin and Jetpack Compose, on the same base as the family's other apps.
 
 ```bash
-./gradlew ktlintCheck testDebugUnitTest   # estilo e testes; imagens das telas em app/build/screenshots
-./gradlew :app:assemblePrevia              # versão de teste, que instala ao lado da normal
+./gradlew ktlintCheck testDebugUnitTest   # style and tests; screenshots in app/build/screenshots
+./gradlew :app:assemblePrevia              # optimized build, the one published in releases
 ```
 
-Para testar no celular sem compilar, baixe o APK em *Releases* › **Versão de teste**.
+## Documentation
 
-## Documentação
+- [Family decisions](docs/adr/family/README.md) and [decisions for this app](docs/adr/app/README.md)
+- [CONTRIBUTING.md](CONTRIBUTING.md): workflow, commits, new screens, and shared base
+- [project-status.md](project-status.md): status and open items
+- [CHANGELOG.md](CHANGELOG.md): what changed in each version
+- [docs/apk-signing.md](docs/apk-signing.md): signing key and publishing
 
-- [Decisões da família](docs/adr/familia/README.md) e [decisões deste app](docs/adr/app/README.md)
-- [CONTRIBUTING.md](CONTRIBUTING.md): fluxo, commits, telas novas e base comum
-- [situacao-projeto.md](situacao-projeto.md): situação e pendências
-- [CHANGELOG.md](CHANGELOG.md): o que mudou em cada versão
-- [docs/assinatura-apk.md](docs/assinatura-apk.md): chave de assinatura e publicação
+## Authorship
 
-## Autoria
-
-Luan Nesi, com o Claude (Anthropic) como coautor.
+Luan Nesi, with Claude (Anthropic) as co-author.

@@ -20,27 +20,21 @@ android {
         applicationId = "br.luan.scancam"
         minSdk = 30
         targetSdk = 36
-        versionCode = 13
-        versionName = "0.8.2"
+        versionCode = 14
+        versionName = "0.8.3"
         // O reconhecedor de texto traz código nativo: só o dos celulares, para o app não crescer à toa.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
 
-    // Chave fixa das versões publicadas, vinda do ambiente (docs/assinatura-apk.md).
+    // Signing key of the published builds, from the environment (docs/apk-signing.md).
     val storeFromEnv = System.getenv("SIGNING_STORE_FILE")
     signingConfigs {
-        create("teste") {
-            storeFile = rootProject.file("familia/chave-de-teste/chave-teste.jks")
-            storePassword = "***"
-            keyAlias = "t"
-            keyPassword = "***"
-        }
         if (storeFromEnv != null) {
             create("release") {
                 storeFile = file(storeFromEnv)
                 storePassword = System.getenv("SIGNING_STORE_PASSWORD")
-                keyAlias = System.getenv("SIGNING_KEY_ALIAS")
-                keyPassword = System.getenv("SIGNING_KEY_PASSWORD")
+                keyAlias = "t"
+                keyPassword = System.getenv("SIGNING_STORE_PASSWORD")
             }
         }
     }
@@ -52,11 +46,11 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
-        // Igual à publicada, mas instala ao lado dela, com identificador e chave de teste (docs/adr/familia/0008).
+        // The build published in releases. The suffix is historical and never changes (docs/adr/family/0016).
         create("previa") {
             initWith(getByName("release"))
             applicationIdSuffix = ".teste"
-            signingConfig = signingConfigs.getByName("teste")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
             matchingFallbacks += "release"
         }
     }

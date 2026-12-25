@@ -1,14 +1,14 @@
-# Decisões do Skan
+# Skan decisions
 
-Só deste app. As que valem para todos estão em [docs/adr/familia](../familia/README.md).
+For this app only. Decisions that apply to every app are in [docs/adr/family](../family/README.md).
 
-| Nº | Decisão | Situação |
+| No. | Decision | Status |
 |---|---|---|
-| 0001 | [Detecção em Kotlin puro, sem biblioteca externa](0001-deteccao-em-kotlin-puro.md) | Aceita |
-| 0002 | [Um documento é uma pasta, com o original guardado](0002-documento-em-pasta.md) | Aceita |
-| 0003 | [Câmera com camera2](0003-camera-com-camera2.md) | Aceita |
-| 0004 | [Cópia no Google Drive por Apps Script do usuário](0004-drive-por-apps-script.md) | Aceita |
-| 0005 | [Várias mesas seguidas, com revisão no fim](0005-varias-mesas-seguidas.md) | Aceita |
-| 0006 | [Várias fotos da mesma folha contra reflexo](0006-varias-fotos-sem-reflexo.md) | Aceita |
-| 0007 | [Texto das páginas](0007-texto-das-paginas.md) | Aceita |
-| 0008 | [Cópia dos documentos no GitHub](0008-copia-no-github.md) | Aceita |
+| 0001 | [Detection in pure Kotlin, without an external library](0001-detection-in-pure-kotlin.md) | Accepted |
+| 0002 | [A document is a folder, with the original kept](0002-document-as-folder.md) | Accepted |
+| 0003 | [Camera with camera2](0003-camera-with-camera2.md) | Accepted |
+| 0004 | [Google Drive backup through the user's Apps Script](0004-drive-via-apps-script.md) | Accepted |
+| 0005 | [Several tables in a row, with review at the end](0005-several-tables-in-sequence.md) | Accepted |
+| 0006 | [Several photos of the same sheet against glare](0006-several-photos-against-glare.md) | Accepted |
+| 0007 | [Page text](0007-page-text.md) | Accepted |
+| 0008 | [Backup of documents to GitHub](0008-github-backup.md) | Accepted |

@@ -36,7 +36,7 @@ object Exportar {
     }
 
     /**
-     * Nome pelo guia de nomenclatura (docs/adr/familia/0012), com a data em que o documento foi criado:
+     * Nome pelo guia de nomenclatura (docs/adr/family/0012), com a data em que o documento foi criado:
      * `2026-12-23_contrato-de-locacao_v01.pdf`. Em uma série, entram o app e o número:
      * `2026-12-23_SKAN_001_contrato-de-locacao_v01.jpg`.
      */
