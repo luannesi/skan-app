@@ -4,7 +4,7 @@ Atualizado em 24/12/2026. Todo pull request atualiza este arquivo.
 
 | | |
 |---|---|
-| Versão no código | 0.8.1 |
+| Versão no código | 0.8.2 |
 | Situação | Versões anteriores na `main`; esta em revisão |
 
 ## Pendências

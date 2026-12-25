@@ -2,6 +2,11 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [0.8.2] - 2026-12-25
+
+### Alterado
+- O nome do app não tem mais "teste".
+
 ## [0.8.1] - 2026-12-24
 
 ### Alterado
